@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>儿童电视桌面（Children TV Launcher）— V1.0 正式 PRD</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius: 12px;
+      --sidebar-w: 270px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #263244;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.14);
+      --accent: #2dd4bf;
+      --accent-soft: rgba(45, 212, 191, 0.12);
+      --warn: #fbbf24;
+      --warn-soft: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.35);
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.68;
+      font-size: 15px;
+    }
+
+    /* Layout */
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      overflow-y: auto;
+      z-index: 20;
+    }
+
+    .brand {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .btn {
+      flex: 1;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .search-box {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--primary); }
+
+    .nav-group {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--text-muted);
+      margin: 14px 0 6px 8px;
+    }
+    .nav-link {
+      display: block;
+      padding: 6px 10px;
+      border-radius: 7px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      margin-bottom: 2px;
+      transition: background .15s, color .15s;
+    }
+    .nav-link:hover, .nav-link.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      padding: 32px 44px 72px;
+      max-width: 1120px;
+    }
+
+    /* Header Hero */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 28px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 26px;
+      line-height: 1.3;
+    }
+    .meta-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .pill.primary { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+    .pill.accent { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+    .pill.warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn-border); }
+
+    .callout {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+      font-size: 13.5px;
+    }
+    .callout.warn {
+      border-left-color: var(--warn);
+      background: var(--warn-soft);
+    }
+
+    /* Sections */
+    section {
+      margin-bottom: 36px;
+      scroll-margin-top: 20px;
+    }
+    h2 {
+      font-size: 20px;
+      margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h3 {
+      font-size: 16px;
+      margin: 20px 0 10px;
+      color: var(--text);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    /* KPI row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-num { font-size: 22px; font-weight: 800; color: var(--primary); }
+    .kpi-label { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Flow chain */
+    .flow-chain {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .flow-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+    }
+    .flow-num {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+    .flow-body strong { display: block; margin-bottom: 2px; }
+    .flow-branch { font-size: 13px; color: var(--text-muted); }
+
+    /* Requirement cards */
+    .req-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+    .req-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .req-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .req-title { font-weight: 700; font-size: 14.5px; }
+    .tag-pending {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1px solid var(--warn-border);
+    }
+    .req-body { font-size: 13.8px; color: var(--text); }
+    .req-body ul { margin: 6px 0 0; padding-left: 20px; }
+    .req-body li { margin-bottom: 4px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      background: var(--surface-alt);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .hidden-by-filter { display: none !important; }
+
+    #search-status {
+      font-size: 12px;
+      color: var(--primary);
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    @media (max-width: 960px) {
+      .sidebar { position: static; width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+      .layout { flex-direction: column; }
+      .main { margin-left: 0; padding: 20px; }
+    }
+
+    @media print {
+      .sidebar, .toolbar { display: none !important; }
+      .main { margin-left: 0; padding: 0; max-width: 100%; }
+      .card, .req-item, .hero, .table-wrap { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">儿童电视桌面 PRD</div>
+    <div class="brand-sub">Children TV Launcher · V1.0 已确认</div>
+
+    <div class="toolbar">
+      <button class="btn" id="themeBtn" type="button">切换深/浅色</button>
+      <button class="btn" onclick="window.print()" type="button">打印 / PDF</button>
+    </div>
+
+    <input id="searchInput" class="search-box" type="search" placeholder="筛选 REQ / 关键词（如 REQ-035、锁定）" />
+    <div id="search-status"></div>
+
+    <div class="nav-group">总览与模型</div>
+    <a class="nav-link" href="#sec-overview">1. 产品概述与范围边界</a>
+    <a class="nav-link" href="#sec-states">2. 核心领域模型与三大状态机</a>
+    <a class="nav-link" href="#sec-pages">3. 页面架构与导航地图</a>
+
+    <div class="nav-group">八大功能模块（REQ-001～061）</div>
+    <a class="nav-link" href="#mod-1">4.1 首次使用引导（001～005）</a>
+    <a class="nav-link" href="#mod-2">4.2 儿童桌面（006～011）</a>
+    <a class="nav-link" href="#mod-3">4.3 桌面编辑（012～017）</a>
+    <a class="nav-link" href="#mod-4">4.4 家长身份管理（018～026）</a>
+    <a class="nav-link" href="#mod-5">4.5 使用时长管理（027～040）</a>
+    <a class="nav-link" href="#mod-6">4.6 儿童安全管控（041～050）</a>
+    <a class="nav-link" href="#mod-7">4.7 管控状态管理（051～055）</a>
+    <a class="nav-link" href="#mod-8">4.8 异常及基础能力（056～061）</a>
+
+    <div class="nav-group">审定与验收</div>
+    <a class="nav-link" href="#sec-decisions">5. DEC-010 已定案细化规则</a>
+    <a class="nav-link" href="#sec-ac">6. 验收目标追踪矩阵（AC-01～15）</a>
+    <a class="nav-link" href="#sec-next">7. 下游阶段衔接</a>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="hero">
+      <h1>儿童电视桌面（Children TV Launcher）— V1.0 正式 PRD</h1>
+      <div class="meta-grid">
+        <span class="pill accent">状态：V1.0 已确认（DEC-010 定案）</span>
+        <span class="pill primary">第三阶段：正式 PRD（已完成）</span>
+        <span class="pill accent">技术路线：路线 B（DEC-009）</span>
+        <span class="pill">日期：2026-12-09</span>
+        <span class="pill">基线：REQ-001～061 · DEC-001～010</span>
+      </div>
+      <div class="callout">
+        <strong>技术路线口径（DEC-009）：</strong>采用<strong>路线 B（标准 Launcher + AccessibilityService 无障碍服务 + 常规 ADB 辅助授权）</strong>，以原生 Android TV / Google TV 常规权限模型为设计基准；不采用 Device Owner，不要求移除账号或恢复出厂设置，不禁用原系统桌面。目标验证机型为 <strong>TCL 雷鸟鹤 6</strong>（厂商差异留待后续研发与真机测试阶段针对性适配）。
+      </div>
+      <div class="callout warn">
+        <strong>定案说明：</strong>第 5 节的 7 项细化规则已由 DEC-010 批准。核心管控能力与外部紧急恢复仍待目标电视验证。
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-num">8</div><div class="kpi-label">功能模块</div></div>
+      <div class="kpi"><div class="kpi-num">61</div><div class="kpi-label">正式需求（REQ-001～061）</div></div>
+      <div class="kpi"><div class="kpi-num">15</div><div class="kpi-label">验收目标（AC-01～15）</div></div>
+      <div class="kpi"><div class="kpi-num">12</div><div class="kpi-label">单页最大应用槽位</div></div>
+      <div class="kpi"><div class="kpi-num">7</div><div class="kpi-label">已定案细化规则</div></div>
+    </div>
+
+    <!-- 1. Overview -->
+    <section id="sec-overview">
+      <h2>1. 产品概述与范围边界</h2>
+      <div class="card">
+        <p><strong>产品定位：</strong>家庭内部自用、100% 离线运行的 Android 电视儿童管控桌面。通过接管电视默认桌面、白名单应用授权、每日时长与时间段管理，将儿童使用范围严格收敛在家长授权的桌面与应用内；家长通过遥控器隐藏入口与方向键密码进入持续管理态，或随时解除管控恢复原系统桌面。</p>
+        <p><strong>目标平台与交互：</strong>Android TV / Google TV 及国内 Android 电视（目标机型：TCL 雷鸟鹤 6），允许 APK 安装与常规 ADB 辅助授权；日常操作<strong>仅依赖电视遥控器</strong>；完全离线，无账号、无服务端、无云同步（<code>REQ-061</code>）。</p>
+        <p><strong>V1.0 非目标（严格排除）：</strong>账号注册登录、服务端及云端同步、手机远程控制、多儿童档案、多电视同步、桌面分页、应用文件夹、独立家长桌面、第三方应用内内容审查、单应用独立时长、应用商店或下载、广告会员付费、历史趋势报表、密码/隐藏入口找回、壁纸主题皮肤。</p>
+      </div>
+    </section>
+
+    <!-- 2. State Machines -->
+    <section id="sec-states">
+      <h2>2. 核心领域模型与三大状态机</h2>
+      <p>系统维护三组<strong>相互独立</strong>的状态机，彼此解耦、不得隐式互相覆盖：</p>
+
+      <h3>2.1 管控状态（Control State）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>状态</th><th>含义</th><th>进入条件</th><th>退出条件</th><th>重启行为</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>停用（DISABLED）</strong></td>
+              <td>恢复原系统桌面，后台不拦截应用、不限制时长</td>
+              <td>首次未初始化；家长主动解除管控；或连续崩溃安全恢复</td>
+              <td>家长完成检查并点击“启用/重新启用”</td>
+              <td>重启后<strong>保持停用</strong>，保留全部配置与当日用量（REQ-052/054）</td>
+            </tr>
+            <tr>
+              <td><strong>启用（ENABLED）</strong></td>
+              <td>儿童桌面接管生效，无障碍管控与计时运行</td>
+              <td>启用前必要检查全部通过后，家长点击启用</td>
+              <td>家长主动解除管控；或连续崩溃触发安全恢复（REQ-060）</td>
+              <td>重启后<strong>自动恢复启用</strong>并进入儿童桌面（REQ-051/053/054）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>2.2 身份状态（Identity State）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>状态</th><th>权限范围</th><th>自动退出 / 恢复儿童身份条件</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>儿童身份（CHILD，默认）</strong></td>
+              <td>启动白名单应用、查看剩余时间/锁定态、触发隐藏入口呼出验证</td>
+              <td>通过隐藏操作 + 方向键密码验证 → 切换为家长身份</td>
+            </tr>
+            <tr>
+              <td><strong>家长身份（PARENT）</strong></td>
+              <td>桌面直接增删移应用；进入所有内部管理页无需重复验证（REQ-023）；<strong>管理期间暂停儿童计时</strong>（REQ-032）</td>
+              <td>任一触发即刻恢复儿童身份（REQ-024～026）：① 主动退出；② 启动第三方应用；③ 离开本应用及管理页；④ 无操作超时（默认 5 分钟，可配置）；⑤ 待机、息屏、关机或进程重启。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>2.3 儿童使用状态判定优先级（Usage State）</h3>
+      <p>当 <code>管控 = 启用</code> 且 <code>身份 = 儿童</code> 时，严格按以下顺序自上而下判定（家长验证不等于解除锁定或管控；任意锁定态均停止计时且保持隐藏入口可用）：</p>
+      <div class="flow-chain">
+        <div class="flow-step">
+          <div class="flow-num">1</div>
+          <div class="flow-body">
+            <strong>核心管控能力是否正常？（默认桌面接管 + 无障碍服务）</strong>
+            <span class="flow-branch">否 → 进入【能力异常阻断态】，提示家长修复，不静默降级（REQ-050） ｜ 是 → 进入第 2 步</span>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">2</div>
+          <div class="flow-body">
+            <strong>是否处于「家长主动锁定」？</strong>
+            <span class="flow-branch">是 → 进入【主动锁定态】（最高业务锁定，不受“今日不限时”或次日影响，仅家长可解除，REQ-049/055） ｜ 否 → 进入第 3 步</span>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">3</div>
+          <div class="flow-body">
+            <strong>是否满足「有效允许使用时间段」？（若开关开启且无当日时段豁免 / 今日不限时）</strong>
+            <span class="flow-branch">否 → 进入【时段锁定态】（展示下一可用时段或不可用提示，REQ-028/035） ｜ 是 → 进入第 4 步</span>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">4</div>
+          <div class="flow-body">
+            <strong>是否满足「有效每日总时长额度」？（若开关开启且无今日不限时）</strong>
+            <span class="flow-branch">否 → 进入【额度耗尽锁定态】（REQ-027/035） ｜ 是 → 进入【允许使用态 ALLOWED】并开始儿童累计计时</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Pages -->
+    <section id="sec-pages">
+      <h2>3. 页面架构与导航地图</h2>
+      <p>全产品采用<strong>单一桌面架构</strong>（不另建独立家长桌面，DEC-001）：</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>编号</th><th>页面名称</th><th>访问身份</th><th>入口来源</th><th>核心职责</th></tr></thead>
+          <tbody>
+            <tr><td><code>P01</code></td><td>首次初始化引导页</td><td>未初始化</td><td>首次打开 App</td><td>能力检测 → 密码与隐藏入口 → 初始桌面/时间 → 安全恢复确认 → 启用检查</td></tr>
+            <tr><td><code>P02</code></td><td>儿童桌面主页</td><td>儿童 / 家长</td><td>开机 / Home / 退出第三方应用</td><td>单页最多 12 槽位自由排列、身份/剩余时间/锁定覆盖态；家长态下直接编辑</td></tr>
+            <tr><td><code>P03</code></td><td>家长密码验证弹窗</td><td>儿童（含锁定态）</td><td>遥控器隐藏操作</td><td>4～8 位方向键星号密码校验、连错 5 次锁定 1 分钟</td></tr>
+            <tr><td><code>P04</code></td><td>添加应用选择页</td><td>家长</td><td>P02 空槽位点击添加</td><td>扫描已安装可启动应用（排除已添加），选择填充至指定槽位</td></tr>
+            <tr><td><code>P05</code></td><td>家长管理设置中心</td><td>家长</td><td>P02 家长态“设置”入口</td><td>导航至时长规则、临时授权、主动锁定、身份安全、管控状态</td></tr>
+            <tr><td><code>P06</code></td><td>使用时长与时段配置页</td><td>家长</td><td>P05</td><td>两项独立开关、周一至周日独立配置与批量复制、每日多时段编辑</td></tr>
+            <tr><td><code>P07</code></td><td>临时授权与主动锁定页</td><td>家长</td><td>P05 / 锁定态快捷入口</td><td>加今日额度、临时解除时段（可撤销）、今日不限时、主动锁定/解锁、当日已用统计</td></tr>
+            <tr><td><code>P08</code></td><td>身份与安全设置页</td><td>家长</td><td>P05</td><td>修改方向键密码、切换隐藏入口预设、配置无操作自动退出时长</td></tr>
+            <tr><td><code>P09</code></td><td>管控状态与权限诊断页</td><td>家长</td><td>P05</td><td>实时权限状态、ADB 紧急恢复指引、解除管控恢复原桌面、重新启用</td></tr>
+            <tr><td><code>O01</code></td><td>到期倒计时提醒浮层</td><td>儿童（第三方前台）</td><td>后台计时服务自动触发</td><td>有效剩余 5 分钟 / 1 分钟右上角半透明非抢焦点浮层提示</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Detailed Modules -->
+    <section id="mod-1">
+      <h2>4.1 首次使用引导（REQ-001～REQ-005）</h2>
+      <div class="req-item" data-search="REQ-001 首次安装初始化引导 向导">
+        <div class="req-head"><span class="req-id">REQ-001</span><span class="req-title">首次安装初始化引导</span></div>
+        <div class="req-body">首次打开未初始化时强制进入 5 步向导（P01）；中途退出下次继续从首个未完成必选步骤开始，已填项自动保留。</div>
+      </div>
+      <div class="req-item" data-search="REQ-002 核心管控能力检测 默认桌面 无障碍 严格准入">
+        <div class="req-head"><span class="req-id">REQ-002</span><span class="req-title">核心管控能力检测</span></div>
+        <div class="req-body">自动检测并展示：① 默认桌面（<code>CATEGORY_HOME</code>）接管状态；② 无障碍服务开启状态；③ 常规辅助权限（用量统计/电池白名单）及 ADB 命令指引。任一核心能力未验证达标或当前未就绪时禁止启用，不静默降级（联动 REQ-050）。</div>
+      </div>
+      <div class="req-item" data-search="REQ-003 家长密码 隐藏入口 初始化">
+        <div class="req-head"><span class="req-id">REQ-003</span><span class="req-title">家长密码及隐藏入口初始化</span></div>
+        <div class="req-body">强制家长设置 4～8 位方向键密码并二次确认（全程星号显示），并从预设列表中选择 1 种遥控器隐藏操作。</div>
+      </div>
+      <div class="req-item" data-search="REQ-004 初始桌面 时间规则 空桌面">
+        <div class="req-head"><span class="req-id">REQ-004</span><span class="req-title">初始桌面及时间规则配置</span></div>
+        <div class="req-body">可选步骤：允许预添加 0～12 个应用（支持空桌面直接启用，REQ-056），并可配置每日时长/时段（默认两项开关均关闭，DEC-008）。</div>
+      </div>
+      <div class="req-item" data-search="REQ-005 启用前必要配置检查 外部紧急恢复 ADB">
+        <div class="req-head"><span class="req-id">REQ-005</span><span class="req-title">启用前必要配置检查（含外部紧急恢复确认）</span></div>
+        <div class="req-body">展示外部 ADB 紧急恢复指引（明确 V1.0 无忘记密码找回），须在目标电视实际演练并确认恢复原系统桌面。核心管控能力达标、外部恢复已验证且全部必填配置通过后方可启用。</div>
+      </div>
+    </section>
+
+    <section id="mod-2">
+      <h2>4.2 儿童桌面（REQ-006～REQ-011）</h2>
+      <div class="req-item" data-search="REQ-006 REQ-007 单页最多12个应用 自由排列 空位保留 空桌面">
+        <div class="req-head"><span class="req-id">REQ-006</span><span class="req-id">REQ-007</span><span class="req-title">单页最多 12 个应用、自由排列及空位保留</span></div>
+        <div class="req-body">固定单页 12 个槽位（索引 <code>0～11</code>），不分页、不滚动；每槽位独立映射 <code>slotIndex -> packageName?</code>，增删移动不影响其他槽位索引，不自动前移压缩；允许 0 个应用空桌面启用（REQ-056）。</div>
+      </div>
+      <div class="req-item" data-search="REQ-008 应用图标 名称 TV Banner">
+        <div class="req-head"><span class="req-id">REQ-008</span><span class="req-title">应用图标及名称展示</span></div>
+        <div class="req-body">优先加载 TV Banner，无 Banner 时展示标准应用图标并做统一容器适配；展示单行截断应用名称。</div>
+      </div>
+      <div class="req-item" data-search="REQ-009 遥控器焦点导航 应用启动">
+        <div class="req-head"><span class="req-id">REQ-009</span><span class="req-title">遥控器焦点导航及应用启动</span></div>
+        <div class="req-body">儿童态方向键仅在已配置有效应用的槽位间移动（跳过空位）；家长态所有 12 槽位及管理入口均可获焦。允许使用态下按确认键启动目标应用，并登记为管控服务的唯一合法活跃包名。</div>
+      </div>
+      <div class="req-item" data-search="REQ-010 REQ-011 身份展示 剩余时间 锁定状态">
+        <div class="req-head"><span class="req-id">REQ-010</span><span class="req-id">REQ-011</span><span class="req-title">身份、剩余时间及锁定状态展示</span></div>
+        <div class="req-body">常驻状态栏展示当前身份（儿童/家长）、当日已用或有效剩余时间（取额度与时段剩余较小值）、临时授权标签；锁定态下主区域覆盖清晰锁定提示并禁止启动应用，同时保持隐藏入口可用。</div>
+      </div>
+    </section>
+
+    <section id="mod-3">
+      <h2>4.3 桌面编辑（REQ-012～REQ-017）</h2>
+      <div class="req-item" data-search="REQ-012 获取已安装应用 禁止重复添加">
+        <div class="req-head"><span class="req-id">REQ-012</span><span class="req-title">获取及选择已安装应用</span></div>
+        <div class="req-body">扫描所有具备 <code>LEANBACK_LAUNCHER</code> 或 <code>LAUNCHER</code> 入口的应用并去重；排除本应用自身、系统高危设置/安装器入口及已添加到桌面的应用（禁止重复添加，DEC-008）。</div>
+      </div>
+      <div class="req-item" data-search="REQ-013 家长身份添加应用">
+        <div class="req-head"><span class="req-id">REQ-013</span><span class="req-title">家长身份下添加应用</span></div>
+        <div class="req-body">家长聚焦任意空槽位进入 P04 选择应用，选中后即时保存并回焦至该槽位；满 12 个时提示已达上限。</div>
+      </div>
+      <div class="req-item" data-search="REQ-014 应用位置移动 互换">
+        <div class="req-head"><span class="req-id">REQ-014</span><span class="req-title">应用位置移动</span></div>
+        <div class="req-body">家长聚焦已有应用唤起操作菜单（移动位置 / 移出桌面）。试运行的放行条件待负责人确认；移动至空位直接迁入，移动至已有应用槽位则两槽位互换，其余槽位不变，确认即保存，返回键取消。</div>
+      </div>
+      <div class="req-item" data-search="REQ-015 删除桌面应用入口 不卸载">
+        <div class="req-head"><span class="req-id">REQ-015</span><span class="req-title">删除桌面应用入口</span></div>
+        <div class="req-body">二次确认后仅清除该槽位记录，<strong>绝不卸载原应用</strong>。</div>
+      </div>
+      <div class="req-item" data-search="REQ-016 失效应用自动清理 卸载 防误删">
+        <div class="req-head"><span class="req-id">REQ-016</span><span class="req-title">失效应用自动清理</span></div>
+        <div class="req-body">仅当收到明确完全卸载广播（非覆盖更新）时自动清空槽位（其余位置不变）；包查询失败、应用暂不可用或被禁用时保留槽位。</div>
+      </div>
+      <div class="req-item" data-search="REQ-017 应用信息更新 启动异常">
+        <div class="req-head"><span class="req-id">REQ-017</span><span class="req-title">应用信息更新及启动异常处理</span></div>
+        <div class="req-body">监听 <code>ACTION_PACKAGE_REPLACED</code> 自动刷新图标与名称；启动异常时捕获并弹出友好提示，不崩溃。</div>
+      </div>
+    </section>
+
+    <section id="mod-4">
+      <h2>4.4 家长身份管理（REQ-018～REQ-026）</h2>
+      <div class="req-item" data-search="REQ-018 REQ-019 隐藏操作 预设 修改">
+        <div class="req-head"><span class="req-id">REQ-018</span><span class="req-id">REQ-019</span><span class="req-title">多种预设遥控器隐藏操作及修改</span></div>
+        <div class="req-body">仅在儿童桌面（含锁定态）响应，提供 3 套全遥控器通用预设（家长可在 P08 切换）：
+          <ul>
+            <li><strong>预设 A（推荐默认）：</strong><code>上 → 上 → 下 → 下 → 左 → 右</code>（单步间隔 ≤ 2.5 秒）</li>
+            <li><strong>预设 B：</strong><code>左 → 左 → 右 → 右 → 上 → 下</code>（单步间隔 ≤ 2.5 秒）</li>
+            <li><strong>预设 C：</strong>连续快速按 <code>返回键（Back）5 次</code>（单步间隔 ≤ 800 毫秒）</li>
+          </ul>
+        </div>
+      </div>
+      <div class="req-item" data-search="REQ-020 REQ-021 方向键密码 星号显示 修改 退格">
+        <div class="req-head"><span class="req-id">REQ-020</span><span class="req-id">REQ-021</span><span class="req-title">4～8 位方向键密码、星号显示及修改</span></div>
+        <div class="req-body">方向键输入（4～8 位），全程以 <code>*</code> 展示，加盐单向哈希存储，严禁明文/日志/万能密码。<strong>密码交互：</strong><code>确认键</code> 提交，短按 <code>返回键</code> 退格（为空时关闭弹窗），另提供清空按钮。修改密码须先验旧密码并二次确认新密码。</div>
+      </div>
+      <div class="req-item" data-search="REQ-022 连续错误5次 锁定1分钟">
+        <div class="req-head"><span class="req-id">REQ-022</span><span class="req-title">连续错误 5 次锁定验证入口 1 分钟</span></div>
+        <div class="req-body">连错 5 次锁定验证入口 60 秒并实时倒计时；基于单调时钟持久化计数与截止时间，防止重启绕过冷却。</div>
+      </div>
+      <div class="req-item" data-search="REQ-023 REQ-024 REQ-025 REQ-026 持续授权 主动退出 无操作超时 自动失效">
+        <div class="req-head"><span class="req-id">REQ-023</span><span class="req-id">REQ-024</span><span class="req-id">REQ-025</span><span class="req-id">REQ-026</span><span class="req-title">持续家长授权、主动退出、超时及离开自动失效</span></div>
+        <div class="req-body">桌面与内部管理页共享家长授权态；主动退出、启动第三方应用、切后台、待机/息屏/关机/进程重启、或无操作超时立即恢复儿童身份。<strong>超时档位：</strong>默认 <code>5 分钟</code>，可选 <code>1 / 3 / 5 / 10 / 15 分钟</code>（不提供永不退出）。</div>
+      </div>
+    </section>
+
+    <section id="mod-5">
+      <h2>4.5 使用时长管理（REQ-027～REQ-040）</h2>
+      <div class="req-item" data-search="REQ-027 REQ-028 REQ-029 REQ-030 每日总时长 允许使用时间段 独立开关 批量设置 跨午夜 重叠">
+        <div class="req-head"><span class="req-id">REQ-027</span><span class="req-id">REQ-028</span><span class="req-id">REQ-029</span><span class="req-id">REQ-030</span><span class="req-title">双独立开关、每周独立/批量配置及每日多时段</span></div>
+        <div class="req-body">每日总时长与允许时间段独立开关（首次默认均关闭），同时开启须同时满足；周一至周日独立配置（分钟级），支持批量复制到工作日/周末/全周；每日支持多时段。<strong>时段规则：</strong>单条时段限当日 <code>00:00～23:59</code>（不跨午夜），保存时自动合并重叠/相邻时段。</div>
+      </div>
+      <div class="req-item" data-search="REQ-031 REQ-032 REQ-033 REQ-040 累计计时 暂停计时 共享额度 关闭限制仍累计">
+        <div class="req-head"><span class="req-id">REQ-031</span><span class="req-id">REQ-032</span><span class="req-id">REQ-033</span><span class="req-id">REQ-040</span><span class="req-title">统一共享累计计时、暂停条件与关闭限制仍累计</span></div>
+        <div class="req-body">儿童桌面与所有白名单第三方应用共享每日额度并统一累计（含暂停/切换过程）；家长管理、待机/息屏、关机、锁定、停用管控时立即暂停；关闭时间限制仍累计当日实际用量。增量采用 <code>elapsedRealtime()</code>，每 10 秒落盘一次，状态切换立即落盘。</div>
+      </div>
+      <div class="req-item" data-search="REQ-034 剩余5分钟 1分钟提醒 浮层">
+        <div class="req-head"><span class="req-id">REQ-034</span><span class="req-title">剩余 5 分钟及 1 分钟提醒</span></div>
+        <div class="req-body">取有效每日剩余额度与当前时段剩余时间的较小值；跨入 5 分钟、1 分钟阈值时，在第三方前台通过 <code>TYPE_ACCESSIBILITY_OVERLAY</code> 展示右上角半透明非抢焦点浮层（持续 8 秒，自动淡出）；双限制在同阈值合并提醒不重复弹窗。</div>
+      </div>
+      <div class="req-item" data-search="REQ-035 到期强制锁定 路线B 音频焦点">
+        <div class="req-head"><span class="req-id">REQ-035</span><span class="req-title">额度或时间段到期后强制锁定</span></div>
+        <div class="req-body">有效剩余归零瞬间切换为锁定态并停止计时；依据 DEC-009（路线 B），立即通过无障碍/桌面服务将儿童桌面锁定页拉回前台，并请求音频焦点促使后台媒体暂停，实际效果待真机验证。</div>
+      </div>
+      <div class="req-item" data-search="REQ-036 REQ-037 REQ-038 REQ-039 临时授权 增加额度 解除时段 今日不限时 次日恢复 时间异常">
+        <div class="req-head"><span class="req-id">REQ-036</span><span class="req-id">REQ-037</span><span class="req-id">REQ-038</span><span class="req-id">REQ-039</span><span class="req-title">三种临时授权与次日自动恢复</span></div>
+        <div class="req-body">
+          <ul>
+            <li><strong>增加今日额度（REQ-036）：</strong>累加今日可用分钟数，不解除时段限制与主动锁定。</li>
+            <li><strong>临时解除时间段（REQ-037）：</strong>当日豁免时段限制，支持家长主动撤销，不增加额度。</li>
+            <li><strong>今日不限时（REQ-038）：</strong>当日豁免两种时间限制（可撤销），<strong>绝不解除主动锁定、白名单或系统管控</strong>。</li>
+            <li><strong>次日恢复与时间异常（REQ-039）：</strong>次日 00:00 恢复长期规则；若系统墙钟倒退超 5 分钟，当日用量不清零，开启时段限制时进入时间异常锁定提示。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="mod-6">
+      <h2>4.6 儿童安全管控（REQ-041～REQ-050，路线 B 口径）</h2>
+      <div class="req-item" data-search="REQ-041 REQ-042 REQ-043 默认桌面 Home键 返回键">
+        <div class="req-head"><span class="req-id">REQ-041</span><span class="req-id">REQ-042</span><span class="req-id">REQ-043</span><span class="req-title">默认桌面接管、Home 返回与禁止返回键退出</span></div>
+        <div class="req-body">启用态作为默认 <code>CATEGORY_HOME</code> 桌面，开机与按 Home 返回儿童桌面（若被拉回原桌面则由无障碍纠偏拉回）；桌面消费 <code>KEYCODE_BACK</code> 禁止连续返回退出。</div>
+      </div>
+      <div class="req-item" data-search="REQ-044 REQ-045 非白名单 跨应用跳转 单会话">
+        <div class="req-head"><span class="req-id">REQ-044</span><span class="req-id">REQ-045</span><span class="req-title">限制非白名单启动及禁止第三方应用间直接跳转</span></div>
+        <div class="req-body">维护唯一合法活跃会话 <code>allowedActivePackage</code>（仅由儿童桌面启动写入）；无障碍检测到前台包名既非本应用、也非当前合法包、且非必要系统例外（输入法/权限弹窗）时，<strong>无论目标是否在白名单内</strong>均立即拉回儿童桌面（按 DEC-009 接受短暂闪现）。</div>
+      </div>
+      <div class="req-item" data-search="REQ-046 REQ-047 系统设置 商店 语音 HDMI 直播 投屏 bilibili 快捷键">
+        <div class="req-head"><span class="req-id">REQ-046</span><span class="req-id">REQ-047</span><span class="req-title">限制系统设置、商店、语音、HDMI、直播及投屏</span></div>
+        <div class="req-body">采用“无障碍按键拦截（设置/语音/搜索/信号源/厂商应用快捷键如雷鸟 Bilibili 键）+ 前台窗口检测拉回”双层管控；硬件直通 HDMI 或底层强消费按键以常规权限可达上限为准，后续针对雷鸟鹤 6 实测适配。</div>
+      </div>
+      <div class="req-item" data-search="REQ-048 电源 待机 音量 静音">
+        <div class="req-head"><span class="req-id">REQ-048</span><span class="req-title">保留电源、待机、音量及静音</span></div>
+        <div class="req-body">严禁拦截电源、待机、唤醒、音量加减、静音及白名单应用内正常导航按键。</div>
+      </div>
+      <div class="req-item" data-search="REQ-049 REQ-050 家长主动锁定 严格设备准入">
+        <div class="req-head"><span class="req-id">REQ-049</span><span class="req-id">REQ-050</span><span class="req-title">家长主动锁定及严格设备准入控制</span></div>
+        <div class="req-body">主动锁定仅可由家长验证解除（不受跨日/重启/临时授权影响）；启用前确认设备核心能力与外部紧急恢复均已通过真机验收，并校验当前默认桌面及无障碍服务状态。运行时缺失或被收回则明确阻断提示，绝不静默伪装成受控态。</div>
+      </div>
+    </section>
+
+    <section id="mod-7">
+      <h2>4.7 管控状态管理（REQ-051～REQ-055）</h2>
+      <div class="req-item" data-search="REQ-051 REQ-052 REQ-053 REQ-054 REQ-055 启用 解除管控 重新启用 重启恢复 主动锁定">
+        <div class="req-head"><span class="req-id">REQ-051</span><span class="req-id">REQ-052</span><span class="req-id">REQ-053</span><span class="req-id">REQ-054</span><span class="req-id">REQ-055</span><span class="req-title">启用、解除管控、重新启用及重启状态保持</span></div>
+        <div class="req-body">家长可在 P09 一键解除管控恢复原系统桌面（重启保持停用，配置与当日记录保留）；再次打开本应用可一键重新启用；启用态重启保持启用并回儿童桌面，若重启前为主动锁定则开机首帧仍保持主动锁定。</div>
+      </div>
+    </section>
+
+    <section id="mod-8">
+      <h2>4.8 异常及基础能力（REQ-056～REQ-061）</h2>
+      <div class="req-item" data-search="REQ-056 REQ-057 REQ-058 REQ-059 REQ-061 空桌面 即时保存 持久化 第三方崩溃 离线">
+        <div class="req-head"><span class="req-id">REQ-056</span><span class="req-id">REQ-057</span><span class="req-id">REQ-058</span><span class="req-id">REQ-059</span><span class="req-id">REQ-061</span><span class="req-title">空桌面、即时持久化、第三方崩溃回桌面与完全离线</span></div>
+        <div class="req-body">支持 0 应用启用；所有配置修改立即同步落盘，当日用量与授权重启保留；第三方应用崩溃自然返回儿童桌面并清空活跃会话；零网络依赖，完全离线运行。</div>
+      </div>
+      <div class="req-item" data-search="REQ-060 连续崩溃 恢复原系统桌面 安全例外">
+        <div class="req-head"><span class="req-id">REQ-060</span><span class="req-title">桌面连续崩溃自动恢复原系统桌面（已批准安全例外）</span></div>
+        <div class="req-body"><strong>判定阈值建议：</strong>进程启动后 <strong>15 秒内</strong>未完成首帧稳定即崩溃记为 1 次启动崩溃；<strong>60 秒内连续 3 次</strong>自动将管控置为停用、释放 Home 接管并拉起原系统桌面，避免无限重启；下次家长打开 App 时提示异常原因。</div>
+      </div>
+    </section>
+
+    <!-- 5. Pending Items -->
+    <section id="sec-decisions">
+      <h2>5. DEC-010 已定案细化规则</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>细化事项</th><th>关联需求</th><th>已批准规则</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>隐藏入口预设与默认项</td><td>REQ-018/019</td><td>3 套通用预设：默认 <code>上上下下左右</code>（2.5s/步）；备选 <code>左左右右上下</code>（2.5s/步）、<code>返回键连按 5 次</code>（0.8s/步）</td></tr>
+            <tr><td>2</td><td>密码提交与退格方式</td><td>REQ-020/021</td><td>方向键输入（4～8 位星号）、<code>确认键</code> 提交、短按 <code>返回键</code> 退格（空时关闭弹窗）+ 清空按钮</td></tr>
+            <tr><td>3</td><td>家长无操作自动退出档位</td><td>REQ-025</td><td>默认 <code>5 分钟</code>，可选 <code>1 / 3 / 5 / 10 / 15 分钟</code>（不提供永不退出）</td></tr>
+            <tr><td>4</td><td>跨午夜与重叠时段处理</td><td>REQ-030</td><td>单条限当日 <code>00:00～23:59</code>（不跨午夜）；保存自动合并重叠/相邻时段</td></tr>
+            <tr><td>5</td><td>短时段与双限制提醒合并</td><td>REQ-034</td><td>取每日剩余额度与时段剩余最小值，统一于 5 分钟/1 分钟弹出右上角非抢焦点浮层（8 秒淡出）</td></tr>
+            <tr><td>6</td><td>系统时间异常回退处理</td><td>REQ-039/058</td><td>单调时钟 10 秒刷盘；墙钟倒退超 5 分钟时当日用量不清零，开启时段限制则进入时间异常锁定提示</td></tr>
+            <tr><td>7</td><td>连续崩溃阈值 & 失效应用判定</td><td>REQ-060/016</td><td>60 秒内连续 3 次启动 15 秒内崩溃自动恢复原桌面；仅明确卸载（非更新/外置存储卸载）自动清槽位</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. AC Matrix -->
+    <section id="sec-ac">
+      <h2>6. 核心验收目标追踪矩阵（AC-01～AC-15）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>编号</th><th>验收目标</th><th>关联需求</th><th>路线 B 验收口径（DEC-009）</th></tr></thead>
+          <tbody>
+            <tr><td><code>AC-01</code></td><td>启用后开机和 Home 返回儿童桌面</td><td>REQ-041/042/054</td><td>原生 Google TV 默认 Home + 无障碍兜底；雷鸟真机差异后续专项适配</td></tr>
+            <tr><td><code>AC-02</code></td><td>只能从桌面启动授权应用</td><td>REQ-009/044/045</td><td>无障碍单会话白名单校验，非桌面启动与白名单互跳自动拉回（接受短暂闪现）</td></tr>
+            <tr><td><code>AC-03</code></td><td>快捷键、系统入口、跨应用跳转不绕过；基础操作保留</td><td>REQ-043～048</td><td>常规按键拦截 + 窗口拉回；保留电源/待机/音量/静音；硬件直通 HDMI 按真机上限记录</td></tr>
+            <tr><td><code>AC-04</code></td><td>单页最多 12 个、不重复、自由移动增删、空位保留、空桌面可用</td><td>REQ-006/007/012～017/056</td><td>完整功能与持久化验证</td></tr>
+            <tr><td><code>AC-05</code></td><td>隐藏操作与方向键密码有效；星号显示；连错 5 次锁 1 分钟</td><td>REQ-018～022</td><td>含重启防绕过冷却校验与无明文日志核查</td></tr>
+            <tr><td><code>AC-06</code></td><td>管理期间持续授权，退出/离开/超时恢复儿童身份</td><td>REQ-023～026</td><td>全路径状态机切换验证</td></tr>
+            <tr><td><code>AC-07</code></td><td>每周额度、多时段、独立开关及计时正确</td><td>REQ-027～033/040</td><td>含桌面+第三方统一计时、暂停场景及关闭限制仍累计</td></tr>
+            <tr><td><code>AC-08</code></td><td>两种时间限制到期前提醒，到期强制锁定</td><td>REQ-034/035</td><td>验证 5 分钟/1 分钟浮层不抢焦点；到期切回锁定页 + 抢音频焦点暂停</td></tr>
+            <tr><td><code>AC-09</code></td><td>三种临时授权按约定生效，次日恢复长期规则</td><td>REQ-036～039</td><td>含时段豁免主动撤销、今日不限时与主动锁定独立性</td></tr>
+            <tr><td><code>AC-10</code></td><td>主动锁定只能由家长解除，重启仍有效</td><td>REQ-049/055</td><td>跨日与临时授权均不可解除</td></tr>
+            <tr><td><code>AC-11</code></td><td>配置即时保存，重启及重新启用保留当天用量和有效授权</td><td>REQ-054/057/058</td><td>正常重启持久化校验</td></tr>
+            <tr><td><code>AC-12</code></td><td>离线状态核心功能可用</td><td>REQ-061</td><td>断网全流程验证</td></tr>
+            <tr><td><code>AC-13</code></td><td>家长可解除、恢复原桌面并重启用；外部紧急恢复已在目标电视验证</td><td>REQ-005/051～053</td><td>应用内无损解除/重启用 + 外部 ADB 卸载/停用紧急恢复闭环</td></tr>
+            <tr><td><code>AC-14</code></td><td>第三方崩溃回桌面；桌面连续崩溃恢复原桌面</td><td>REQ-059/060</td><td>连续启动崩溃阈值自动解除接管，不陷入重启循环</td></tr>
+            <tr><td><code>AC-15</code></td><td>初始化必要配置完成，核心能力不达标则不启用</td><td>REQ-001～005/050</td><td>缺失默认桌面或无障碍权限时阻断启用并提示</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 7. Next -->
+    <section id="sec-next">
+      <h2>7. 下游阶段衔接说明</h2>
+      <div class="card">
+        <p>本 PRD 已获 DEC-010 批准。第四阶段已获授权，后续阶段遵循 AGENTS.md 的阶段门禁。</p>
+        <ul>
+          <li><strong>第四阶段（交互设计 <code>docs/03_UX_DESIGN.md</code>）：</strong>细化各页面遥控器焦点流转图、空槽位/移动态交互反馈、弹窗与异常态交互路径。</li>
+          <li><strong>第五阶段（UI 设计 <code>docs/04_UI_SPEC.md</code>）：</strong>制定电视 10-foot UI 视觉规范、12 槽位网格尺寸、焦点高亮样式、字号与安全区规范。</li>
+          <li><strong>第六阶段（技术架构 <code>docs/05_ARCHITECTURE.md</code>）：</strong>基于路线 B 确定工程分层、无障碍管控引擎、计时持久化引擎与崩溃保护架构。</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  // Theme toggle
+  const themeBtn = document.getElementById('themeBtn');
+  themeBtn.addEventListener('click', () => {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  });
+
+  // Requirement search/filter
+  const searchInput = document.getElementById('searchInput');
+  const searchStatus = document.getElementById('search-status');
+  const reqItems = Array.from(document.querySelectorAll('.req-item'));
+
+  searchInput.addEventListener('input', () => {
+    const q = searchInput.value.trim().toLowerCase();
+    if (!q) {
+      reqItems.forEach(el => el.classList.remove('hidden-by-filter'));
+      searchStatus.style.display = 'none';
+      return;
+    }
+    let matched = 0;
+    reqItems.forEach(el => {
+      const text = (el.textContent + ' ' + (el.dataset.search || '')).toLowerCase();
+      if (text.includes(q)) {
+        el.classList.remove('hidden-by-filter');
+        matched++;
+      } else {
+        el.classList.add('hidden-by-filter');
+      }
+    });
+    searchStatus.textContent = `匹配 ${matched} 条需求卡片`;
+    searchStatus.style.display = 'block';
+  });
+
+  // Active nav highlight on scroll
+  const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+  const sections = navLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + entry.target.id));
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
