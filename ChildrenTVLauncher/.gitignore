@@ -1,0 +1,19 @@
+# Gradle & Android
+.gradle/
+.kotlin/
+build/
+**/build/
+local.properties
+*.iml
+.idea/
+.cxx/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# macOS
+.DS_Store
+**/.DS_Store

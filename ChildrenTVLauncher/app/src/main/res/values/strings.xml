@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">儿童电视桌面</string>
+    <string name="accessibility_service_label">儿童电视桌面管控服务</string>
+    <string name="accessibility_service_description">用于守护已授权应用使用范围、拦截未授权遥控器快捷键并在到期前显示提醒。</string>
+    <string name="placeholder_initializing">儿童电视桌面已就绪</string>
+    <string name="m1_title">儿童电视桌面 · 基础能力诊断</string>
+    <string name="m1_safe_recovery_banner">检测到上次连续启动异常，已自动停用管控并恢复原系统桌面。</string>
+    <string name="m1_acknowledge_recovery">我知道了</string>
+    <string name="m1_status_home_ready">默认桌面接管：已就绪</string>
+    <string name="m1_status_home_not_ready">默认桌面接管：未就绪</string>
+    <string name="m1_status_accessibility_ready">无障碍管控服务：运行中</string>
+    <string name="m1_status_accessibility_not_ready">无障碍管控服务：未开启</string>
+    <string name="m1_action_refresh">刷新状态</string>
+    <string name="m1_action_begin_provisioning">开始引导准备</string>
+    <string name="m1_action_open_home_settings">前往默认桌面设置</string>
+    <string name="m1_action_open_accessibility">前往无障碍设置</string>
+    <string name="m1_action_rollback">回退并恢复原桌面</string>
+    <string name="m1_action_debug_crash">调试：触发受控启动崩溃</string>
+</resources>
