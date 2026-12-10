@@ -606,7 +606,7 @@
       </div>
       <div class="req-item" data-search="REQ-014 应用位置移动 互换">
         <div class="req-head"><span class="req-id">REQ-014</span><span class="req-title">应用位置移动</span></div>
-        <div class="req-body">家长聚焦已有应用唤起操作菜单（移动位置 / 移出桌面）。试运行的放行条件待负责人确认；移动至空位直接迁入，移动至已有应用槽位则两槽位互换，其余槽位不变，确认即保存，返回键取消。</div>
+        <div class="req-body">家长聚焦已有应用唤起操作菜单（仅 <code>移动位置</code> / <code>移出桌面</code>，按 DEC-011 不提供试运行入口）；移动至空位直接迁入，移动至已有应用槽位则两槽位互换，其余槽位不变，确认即保存，返回键取消。</div>
       </div>
       <div class="req-item" data-search="REQ-015 删除桌面应用入口 不卸载">
         <div class="req-head"><span class="req-id">REQ-015</span><span class="req-title">删除桌面应用入口</span></div>
@@ -636,7 +636,7 @@
       </div>
       <div class="req-item" data-search="REQ-020 REQ-021 方向键密码 星号显示 修改 退格">
         <div class="req-head"><span class="req-id">REQ-020</span><span class="req-id">REQ-021</span><span class="req-title">4～8 位方向键密码、星号显示及修改</span></div>
-        <div class="req-body">方向键输入（4～8 位），全程以 <code>*</code> 展示，加盐单向哈希存储，严禁明文/日志/万能密码。<strong>密码交互：</strong><code>确认键</code> 提交，短按 <code>返回键</code> 退格（为空时关闭弹窗），另提供清空按钮。修改密码须先验旧密码并二次确认新密码。</div>
+        <div class="req-body">方向键输入（4～8 位），全程以 <code>*</code> 展示，加盐单向哈希存储，严禁明文/日志/万能密码。<strong>密码交互：</strong><code>确认键</code> 提交，短按 <code>返回键</code> 退格（为空时关闭弹窗），长按 <code>返回键（≥600ms）</code> 一键清空当前输入且不关弹窗、不触发提交（DEC-011，长按手感待真机验证）。修改密码须先验旧密码并二次确认新密码。</div>
       </div>
       <div class="req-item" data-search="REQ-022 连续错误5次 锁定1分钟">
         <div class="req-head"><span class="req-id">REQ-022</span><span class="req-title">连续错误 5 次锁定验证入口 1 分钟</span></div>
@@ -660,7 +660,7 @@
       </div>
       <div class="req-item" data-search="REQ-034 剩余5分钟 1分钟提醒 浮层">
         <div class="req-head"><span class="req-id">REQ-034</span><span class="req-title">剩余 5 分钟及 1 分钟提醒</span></div>
-        <div class="req-body">取有效每日剩余额度与当前时段剩余时间的较小值；跨入 5 分钟、1 分钟阈值时，在第三方前台通过 <code>TYPE_ACCESSIBILITY_OVERLAY</code> 展示右上角半透明非抢焦点浮层（持续 8 秒，自动淡出）；双限制在同阈值合并提醒不重复弹窗。</div>
+        <div class="req-body">取有效每日剩余额度与当前时段剩余时间的较小值；跨入 5 分钟、1 分钟阈值时，在第三方前台通过 <code>TYPE_ACCESSIBILITY_OVERLAY</code> 展示右上角半透明非抢焦点浮层（持续 8 秒，自动淡出）；双限制在同阈值合并提醒不重复弹窗。变更规则后进入儿童允许态时，若已处于 <code>(1分, 5分]</code> 则到 1 分钟再提醒，若已处于 <code>(0, 1分]</code> 则立即提醒 1 次（DEC-011）。</div>
       </div>
       <div class="req-item" data-search="REQ-035 到期强制锁定 路线B 音频焦点">
         <div class="req-head"><span class="req-id">REQ-035</span><span class="req-title">额度或时间段到期后强制锁定</span></div>
@@ -691,7 +691,7 @@
       </div>
       <div class="req-item" data-search="REQ-046 REQ-047 系统设置 商店 语音 HDMI 直播 投屏 bilibili 快捷键">
         <div class="req-head"><span class="req-id">REQ-046</span><span class="req-id">REQ-047</span><span class="req-title">限制系统设置、商店、语音、HDMI、直播及投屏</span></div>
-        <div class="req-body">采用“无障碍按键拦截（设置/语音/搜索/信号源/厂商应用快捷键如雷鸟 Bilibili 键）+ 前台窗口检测拉回”双层管控；硬件直通 HDMI 或底层强消费按键以常规权限可达上限为准，后续针对雷鸟鹤 6 实测适配。</div>
+        <div class="req-body">采用“无障碍按键拦截（设置/语音/搜索/信号源/厂商应用快捷键如雷鸟 Bilibili 键）+ 前台窗口检测拉回”双层管控；若底层硬件/MCU 直接接管 HDMI 或强消费按键绕过 Android 层，须在雷鸟鹤 6 上实测并记录，若仍可绕过核心管控，该设备不得正式启用。</div>
       </div>
       <div class="req-item" data-search="REQ-048 电源 待机 音量 静音">
         <div class="req-head"><span class="req-id">REQ-048</span><span class="req-title">保留电源、待机、音量及静音</span></div>
@@ -719,7 +719,7 @@
       </div>
       <div class="req-item" data-search="REQ-060 连续崩溃 恢复原系统桌面 安全例外">
         <div class="req-head"><span class="req-id">REQ-060</span><span class="req-title">桌面连续崩溃自动恢复原系统桌面（已批准安全例外）</span></div>
-        <div class="req-body"><strong>判定阈值建议：</strong>进程启动后 <strong>15 秒内</strong>未完成首帧稳定即崩溃记为 1 次启动崩溃；<strong>60 秒内连续 3 次</strong>自动将管控置为停用、释放 Home 接管并拉起原系统桌面，避免无限重启；下次家长打开 App 时提示异常原因。</div>
+        <div class="req-body"><strong>连续崩溃判定阈值：</strong>进程启动后 <strong>15 秒内</strong>未完成首帧稳定即崩溃记为 1 次启动崩溃；<strong>60 秒内连续 3 次</strong>自动将管控置为停用、释放 Home 接管并拉起原系统桌面，避免无限重启；下次家长打开 App 时提示异常原因。</div>
       </div>
     </section>
 

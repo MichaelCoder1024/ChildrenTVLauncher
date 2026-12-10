@@ -18,8 +18,9 @@
 | 立项 | 已完成，V1.0 范围已确认 |
 | 技术可行性研究 | 已结束，DEC-009 选定路线 B。按决策跳过本阶段真机 PoC |
 | 正式 PRD | 已完成，DEC-010 已定案 |
-| 交互设计 | 草案已完成，待项目负责人审定 |
-| UI 设计及后续阶段 | 待授权，尚未建立 Android 工程 |
+| 交互设计 | 已完成，DEC-011 已定案 |
+| UI 设计 | 已完成，DEC-012 已定案，交付 15 张画板预览 |
+| 技术架构及代码规范 | 待授权，尚未建立 Android 工程 |
 
 路线 B 采用标准 Launcher、Android 无障碍服务和常规 ADB 辅助授权，保留原系统桌面。首个目标验证机型为 **TCL 雷鸟鹤 6**。Home 接管、厂商快捷键、HDMI、到期锁定和外部紧急恢复等仍待真机验证。设备须通过核心管控验收并实际验证外部紧急恢复后，才可正式启用。
 
@@ -30,10 +31,11 @@
 | [项目立项基线](ChildrenTVLauncher/docs/00_PROJECT.md) | 产品定位、V1.0 范围、需求编号和验收目标 |
 | [技术可行性研究](ChildrenTVLauncher/docs/01_FEASIBILITY.md) | 路线对比、目标机型和真机验收清单 |
 | [正式 PRD](ChildrenTVLauncher/docs/02_PRD.md) · [HTML 版](ChildrenTVLauncher/docs/02_PRD.html) | 业务规则、状态机、页面与验收追踪 |
-| [交互设计草案](ChildrenTVLauncher/docs/03_UX_DESIGN.md) · [HTML 预览](ChildrenTVLauncher/docs/03_UX_DESIGN.html) | 页面流程、遥控器焦点和异常反馈 |
+| [交互设计](ChildrenTVLauncher/docs/03_UX_DESIGN.md) · [HTML 预览](ChildrenTVLauncher/docs/03_UX_DESIGN.html) | 页面流程、遥控器焦点和异常反馈 |
+| [UI 视觉与组件规范](ChildrenTVLauncher/docs/04_UI_SPEC.md) | 视觉规范、组件状态、Figma 画板索引及预览 |
 | [决策记录](ChildrenTVLauncher/docs/11_DECISIONS.md) | 已批准的需求、技术路线及后续变更 |
 | [协作规范](ChildrenTVLauncher/AGENTS.md) | 当前阶段、授权边界和验收要求 |
 
 ## 后续跟进
 
-近期跟进第四阶段交互草案的审定。阶段状态以协作规范为准，已批准的变更追加到决策记录，真机结果按可行性研究中的验收清单逐项记录。
+下一阶段为技术架构及代码规范，待项目负责人授权。阶段状态以协作规范为准，已批准的变更追加到决策记录，真机结果按可行性研究中的验收清单逐项记录。
