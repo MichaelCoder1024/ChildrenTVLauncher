@@ -1,6 +1,6 @@
 # 儿童电视桌面 — 产品决策记录
 
-版本：1.4 | 2026-12-10 | DEC-001～012 已批准
+版本：1.5 | 2026-12-10 | DEC-001～013 已批准
 
 记录依据：项目立项对话中用户的明确选择和补充意见。较晚明确决策覆盖较早冲突选项。下文为基线摘要，不是技术实现证明。
 
@@ -126,6 +126,18 @@
 - **受影响文档**：`docs/04_UI_SPEC.md`、`docs/ui_previews/ui00～ui14.png`、`AGENTS.md`。
 - **审批结果**：第五阶段（UI 设计）正式结项；**第六阶段（技术架构及代码规范）暂未授权启动**，等待负责人指示。
 
+## DEC-013：第六阶段技术架构及代码规范定案结项
+状态：已确认（2026-12-10，项目负责人批准 P6-1～P6-4 决策，其中 P6-2 明确选定选项 A，正式结项第六阶段；第七阶段未授权启动）。
+- **变更原因**：锁定路线 B 下的 Android 常规技术栈与构建配套基线，补齐默认 Home 接管判定标准、启用事务回退机制及连续崩溃双保险恢复逻辑，完成第六阶段交付基线。
+- **新规则（已定案）**：
+  1. **技术栈与构建配套（P6-1）**：采用 Kotlin `2.0.x` + Kotlin Compose Compiler Plugin + AGP `8.7+` + Gradle `8.9+` + JDK 17 + `compileSdk = 35` / `minSdk = 26` / `targetSdk = 34`；UI 采用 **Compose BOM（Foundation `1.7+`）+ `androidx.tv:tv-material`**，移除已部分废弃的 `androidx.tv:tv-foundation`；双模块（`:core-domain` 纯 Kotlin + `:app`）配手动 `AppContainer` DI、`:app/data` 原子 JSON 存储与兼容 Kotlin 2.0 的 `ktlint`/`detekt`（具体小版本于第七阶段工程初始化编译锁定）。
+  2. **默认 Home 接管成功口径（P6-2 选项 A）**：严格以 **`HomeLauncherAlias == ENABLED` 且 `resolveActivity(CATEGORY_HOME) == selfPackage`**（API 29+ 交叉校验 `RoleManager.isRoleHeld(ROLE_HOME)`）作为接管成功标准；若目标设备（如雷鸟鹤 6）锁死原生默认 Home，不以纯无障碍拉回替代，按 `REQ-050` 判定该机型不准入并上报负责人。
+  3. **启用事务流与失败自动回退（P6-3）**：引入 `DISABLED → PROVISIONING → ENABLED` 状态流，仅在引导步 1 临时开放 `HomeLauncherAlias`；最终启用任一步失败或中途退出引导时自动执行 `rollbackToDisabled()`（停服务、置 `controlEnabled = false`、禁用 `HomeLauncherAlias`），杜绝半接管残留。
+  4. **连续崩溃双保险恢复（P6-4）**：`CrashGuard` 采用 **`Application.onCreate()` 零依赖预检 + `UncaughtExceptionHandler` 双触发**，分别处理未捕获的 Java/Kotlin 异常和下次启动时发现的未稳定记录，实际恢复效果待真机验证；熔断时先原子写停用与熔断标志并静默无障碍服务，再禁用 `HomeLauncherAlias`（`DONT_KILL_APP`）并发起 `CATEGORY_HOME` 请求系统返回原桌面。
+  5. **真机验收状态**：TCL 雷鸟鹤 6 的 `TV-01～TV-08` 全部继续标记为**未验证**，设计结论与实测结果严格分离。
+- **受影响文档**：`docs/05_ARCHITECTURE.md`、`docs/06_CODING_SPEC.md`、`AGENTS.md`、`README.md`。
+- **审批结果**：第六阶段（技术架构及代码规范）正式结项；**第七阶段（研发计划及正式工程初始化）暂未授权启动**，等待负责人指示。
+
 ## 风险与未锁定细节
 | 编号 | 事项 | 处理 |
 |---|---|---|
@@ -137,4 +149,4 @@
 | R-06 | 隐藏入口预设、密码提交方式、崩溃阈值、失效判定 | 业务规则已由 DEC-010 定案，遥控器适配和故障恢复仍待真机验收 |
 
 ## 变更规则
-后续以 DEC-013 起追加决策，不覆盖历史；每条记录日期、状态、变更原因、原规则、新规则、受影响REQ、风险及审批结果。未批准建议不得写成已确认规则。产品基线与本记录应同步更新。
+后续以 DEC-014 起追加决策，不覆盖历史；每条记录日期、状态、变更原因、原规则、新规则、受影响REQ、风险及审批结果。未批准建议不得写成已确认规则。产品基线与本记录应同步更新。
