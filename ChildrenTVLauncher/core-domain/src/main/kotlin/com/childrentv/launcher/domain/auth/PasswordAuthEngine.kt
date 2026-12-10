@@ -10,33 +10,43 @@ import java.util.Base64
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
+/**
+ * 家长方向键密码校验结果。
+ */
 sealed interface PasswordVerifyResult {
+    /** 校验通过，并附带已清零的锁定状态。 */
     data class Success(
         val clearedLockout: AuthLockoutState,
     ) : PasswordVerifyResult
 
+    /** 密码错误但尚未触发锁定，携带更新后的失败计数与剩余可尝试次数。 */
     data class WrongPassword(
         val updatedLockout: AuthLockoutState,
         val remainingAttempts: Int,
     ) : PasswordVerifyResult
 
+    /** 处于或刚触发 60 秒防暴力破解锁定，携带剩余冷却秒数。 */
     data class LockedOut(
         val updatedLockout: AuthLockoutState,
         val remainingSeconds: Int,
     ) : PasswordVerifyResult
 
+    /** 输入长度不在 4～8 位合法范围内。 */
     data object InvalidLength : PasswordVerifyResult
 }
 
 /**
- * PBKDF2WithHmacSHA256 D-pad password engine with 5-failure 60s lockout across reboot
- * (REQ-020~022, DEC-006, DEC-010, AGENTS.md §4).
+ * 基于 PBKDF2-HMAC-SHA256 的 4～8 位方向键密码校验引擎（REQ-020～022、DEC-006、DEC-010）。
+ *
+ * 支持 16 字节随机盐、120,000 次迭代哈希存储与常量时间比对，以及连续错误 5 次锁定 60 秒且跨重启不绕过。
  */
 class PasswordAuthEngine(
     private val secureRandom: SecureRandom = SecureRandom(),
 ) {
+    /** 判断方向键序列长度是否处于 4～8 位合法区间。 */
     fun isValidLength(directions: List<DpadDirection>): Boolean = directions.size in MIN_LENGTH..MAX_LENGTH
 
+    /** 生成加盐 PBKDF2 密码哈希记录，明文字符数组在派生完成后立即清零。 */
     fun createPasswordRecord(
         directions: List<DpadDirection>,
         iterations: Int = PasswordHashRecord.DEFAULT_ITERATIONS,
@@ -52,7 +62,7 @@ class PasswordAuthEngine(
     }
 
     /**
-     * Computes live remaining lockout seconds and normalizes lockout metadata across reboot.
+     * 基于单调时钟与系统启动计数实时刷新锁定倒计时，确保重启电视无法绕过 60 秒冷却。
      */
     fun refreshLockout(
         state: AuthLockoutState,
@@ -64,7 +74,7 @@ class PasswordAuthEngine(
         }
         val rebooted = state.lockBootCount != currentBootCount || nowElapsedMs < state.lockStartElapsedMs
         return if (rebooted) {
-            // Continue remaining cooldown after reboot so power-cycling cannot bypass the 60s lock.
+            // 重启后延续剩余冷却秒数，防止通过断电重启绕过 60 秒锁定
             state.copy(
                 lockStartElapsedMs = nowElapsedMs,
                 lockBootCount = currentBootCount,
@@ -83,6 +93,7 @@ class PasswordAuthEngine(
         }
     }
 
+    /** 校验方向键密码并更新防暴力破解锁定状态。 */
     fun verify(
         directions: List<DpadDirection>,
         record: PasswordHashRecord,

@@ -11,10 +11,9 @@ import java.io.File
 import java.io.FileOutputStream
 
 /**
- * Zero-UI, zero-JSON, zero-DI crash recovery watchdog (REQ-060, DEC-010, DEC-013 P6-4).
+ * 零 UI、零 JSON、零依赖注入的启动连续崩溃自动恢复守护器（REQ-060、DEC-010、DEC-013 P6-4）。
  *
- * Uses an independent plain ASCII file (`crash_guard_v1.dat`) so main config corruption
- * can never prevent automatic rollback to the stock TV launcher.
+ * 状态独立存储在纯 ASCII 文件 `crash_guard_v1.dat` 中，确保即便主配置文件损坏也不会阻断自动退回原电视桌面。
  */
 object CrashGuard {
     private const val FILE_NAME = "crash_guard_v1.dat"
@@ -35,8 +34,8 @@ object CrashGuard {
     private var installed: Boolean = false
 
     /**
-     * Must be invoked at the very top of [android.app.Application.onCreate].
-     * Returns `true` if consecutive crash recovery was triggered immediately on launch precheck.
+     * 必须在 [android.app.Application.onCreate] 最顶部调用。
+     * 若启动前检查已满足 60 秒内 3 次未稳定崩溃，立即执行安全恢复并返回 `true`。
      */
     @Synchronized
     fun onProcessLaunch(context: Context): Boolean {
@@ -68,7 +67,7 @@ object CrashGuard {
     }
 
     /**
-     * Called once MainLauncherActivity has rendered and stayed stable for 15 seconds.
+     * 当 `MainLauncherActivity` 稳定运行满 15 秒后调用，清空不稳定启动时间戳记录。
      */
     @Synchronized
     fun markStableStartup(context: Context) {

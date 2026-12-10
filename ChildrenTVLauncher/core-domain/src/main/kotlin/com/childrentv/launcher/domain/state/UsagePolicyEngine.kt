@@ -6,6 +6,7 @@ import com.childrentv.launcher.domain.model.LockReason
 import com.childrentv.launcher.domain.model.UsageSnapshot
 import com.childrentv.launcher.domain.model.WeeklyTimeRules
 
+/** 儿童可用性策略评估输入快照（由上层注入当前星期、分钟与秒，不直接读取系统时钟）。 */
 data class PolicyEvaluationInput(
     val controlState: ControlState,
     val identityState: IdentityState,
@@ -19,6 +20,7 @@ data class PolicyEvaluationInput(
     val currentSecondWithinMinute: Int = 0,
 )
 
+/** 儿童可用性策略评估输出：包含最终使用态及双限制取较小值后的有效剩余秒数。 */
 data class PolicyEvaluation(
     val usageState: ChildUsageState,
     val effectiveRemainingSeconds: Int?,
@@ -27,13 +29,14 @@ data class PolicyEvaluation(
 )
 
 /**
- * Pure domain evaluator implementing the fixed child-availability priority order (00_PROJECT.md §5, DEC-008, DEC-010):
- * 1. Core control capability valid
- * 2. No parent active lock (never lifted by temp grants or next day)
- * 3. System clock valid (when time-window restriction is active) & inside allowed time window
- * 4. Daily quota remaining
+ * 纯领域儿童可用性判定引擎，严格按固定优先级求值（00_PROJECT.md §5、DEC-008、DEC-010）：
+ * 1. 核心管控能力有效；
+ * 2. 无家长主动锁定（不受今日不限时、次日或重启影响）；
+ * 3. 开启时段限制时，系统墙钟未异常且处于当日允许时间段内；
+ * 4. 开启每日额度限制时，当日剩余额度大于 0。
  */
 class UsagePolicyEngine {
+    /** 根据当前状态与规则快照计算儿童可用状态与有效剩余时间。 */
     fun evaluate(input: PolicyEvaluationInput): PolicyEvaluation =
         when {
             !input.coreCapabilityValid -> locked(LockReason.CAPABILITY_INVALID)

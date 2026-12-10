@@ -14,11 +14,11 @@ import java.lang.ref.WeakReference
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Route B core accessibility guard service (T-005 + T-019 + T-020):
- * - Single-session foreground window enforcement (blocks unauthorized apps & A->B cross-app jumps, REQ-017).
- * - Remote hotkey interception while always allowing power/standby/volume/mute (REQ-044..048).
- * - Hosts O01 non-focusable countdown reminder overlay (REQ-034).
- * - Silences immediately when CrashGuard safe recovery is triggered (REQ-060).
+ * 路线 B 核心无障碍管控服务（T-005 + T-019 + T-020）：
+ * - 单会话前台窗口守卫：拦截未授权应用及第三方应用间直接跳转（REQ-044、REQ-045）；
+ * - 遥控器快捷键拦截：儿童态拦截设置/语音/信号源等快捷键，始终放行电源/待机/音量/静音（REQ-046～048）；
+ * - 承载 O01 非抢焦点到期倒计时提醒浮层（REQ-034）；
+ * - 连续崩溃熔断触发时立即静默并放行，防止阻断恢复原桌面（REQ-060）。
  */
 class GuardAccessibilityService : AccessibilityService() {
     private var overlayHost: OverlayReminderHost? = null

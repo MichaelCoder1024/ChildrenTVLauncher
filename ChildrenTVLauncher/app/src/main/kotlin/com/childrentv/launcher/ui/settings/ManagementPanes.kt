@@ -47,6 +47,9 @@ import com.childrentv.launcher.ui.theme.CockpitColors
 import com.childrentv.launcher.ui.theme.CockpitSpacing
 import com.childrentv.launcher.ui.theme.CockpitTypography
 
+/**
+ * P07 临时授权与家长主动锁定面板回调集合。
+ */
 data class TempAuthActions(
     val onSetActiveLock: (Boolean) -> Unit,
     val onAddExtraQuotaMinutes: (Int) -> Unit,
@@ -54,6 +57,9 @@ data class TempAuthActions(
     val onToggleUnlimitedToday: () -> Unit,
 )
 
+/**
+ * P08 身份与安全设置面板回调集合。
+ */
 data class SecurityActions(
     val onRequestChangePassword: () -> Unit,
     val onSelectHiddenPreset: (HiddenEntryPreset) -> Unit,
@@ -61,7 +67,7 @@ data class SecurityActions(
 )
 
 /**
- * P07 Temporary Authorization & Active Lock Pane (UI-09, REQ-036..038, REQ-049, REQ-055).
+ * P07 临时授权与家长主动锁定面板（UI-09、REQ-034、REQ-036～038、REQ-049、REQ-055）。
  */
 @Composable
 fun TempAuthPane(
@@ -225,7 +231,7 @@ private fun CustomExtraQuotaDialog(
 }
 
 /**
- * P08 Identity & Security Settings Pane (UI-10, REQ-018..021, REQ-025).
+ * P08 身份与安全设置面板（UI-10、REQ-018～021、REQ-025）：支持修改方向键密码、切换隐藏入口及设置无操作自动退出时长。
  */
 @Composable
 fun SecuritySettingsPane(
@@ -322,7 +328,7 @@ fun SecuritySettingsPane(
 }
 
 /**
- * P09 Control Status, Diagnostics & Disable/Re-enable Panel (UI-11, REQ-002/005/050..054/060).
+ * P09 管控状态、权限诊断与解除/重新启用管控面板（UI-11、REQ-002、REQ-005、REQ-050～054、REQ-060）。
  */
 @Composable
 fun ControlDiagnosticsPane(

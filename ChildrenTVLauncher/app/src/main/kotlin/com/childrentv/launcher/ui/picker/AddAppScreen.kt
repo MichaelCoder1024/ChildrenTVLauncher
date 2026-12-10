@@ -34,8 +34,8 @@ import com.childrentv.launcher.ui.theme.CockpitSpacing
 import com.childrentv.launcher.ui.theme.CockpitTypography
 
 /**
- * P04 Add App Picker (UI-08, REQ-012/013):
- * Shows real installed TV apps (excluding already-added, self, and high-risk system packages).
+ * P04 添加白名单应用选择页（UI-08、REQ-012、REQ-013）：
+ * 仅展示电视真实已安装的候选应用（已排除已添加应用、自身及高危系统管理包）。
  */
 @Composable
 fun AddAppScreen(

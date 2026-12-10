@@ -48,6 +48,9 @@ import com.childrentv.launcher.ui.theme.CockpitColors
 import com.childrentv.launcher.ui.theme.CockpitSpacing
 import com.childrentv.launcher.ui.theme.CockpitTypography
 
+/**
+ * P02 儿童桌面界面状态快照。
+ */
 data class ChildDesktopUiState(
     val currentTimeText: String,
     val slots: List<InstalledTvApp?>,
@@ -58,7 +61,10 @@ data class ChildDesktopUiState(
 )
 
 /**
- * P02 Child Desktop covering UI-01 (Normal), UI-05 (Empty), and UI-02 (Locked).
+ * P02 儿童桌面主视图，统一承载正常态（UI-01）、空桌面态（UI-05）与锁屏态（UI-02）。
+ *
+ * - 正常态仅展示已配置白名单应用的 4×3 槽位，方向键自动跳过空槽；
+ * - 锁屏态与空态均保持遥控器隐藏入口监听可用，便于家长随时验证身份进入管理模式。
  */
 @Composable
 fun ChildDesktopScreen(

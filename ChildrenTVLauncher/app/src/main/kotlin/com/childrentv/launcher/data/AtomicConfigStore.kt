@@ -5,9 +5,9 @@ import kotlinx.serialization.json.Json
 import java.io.File
 
 /**
- * Atomic JSON configuration store with `.bak` fallback recovery on corruption (REQ-057, REQ-058).
+ * 原子化 JSON 配置持久化存储，主文件损坏时自动回退至 `launcher_state_v1.backup.json` 备份恢复（REQ-057、REQ-058）。
  *
- * Kept strictly isolated from [CrashGuard] so main config corruption never blocks crash recovery.
+ * 与 [CrashGuard] 独立存储文件彻底隔离，确保主配置异常不会影响连续崩溃安全恢复。
  */
 class AtomicConfigStore(
     private val storageDir: File,

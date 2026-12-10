@@ -7,8 +7,8 @@ import android.graphics.drawable.Drawable
 import android.os.Build
 
 /**
- * Real installed TV app metadata from PackageManager (REQ-008, REQ-012).
- * Strictly contains only real label + banner/icon with zero fictional category subtitles.
+ * 从系统 `PackageManager` 读取的真实已安装 TV 应用元数据（REQ-008、REQ-012）。
+ * 严格仅包含真实名称与图标/Banner，不构造虚构分类副标题。
  */
 data class InstalledTvApp(
     val packageName: String,
@@ -18,14 +18,15 @@ data class InstalledTvApp(
 )
 
 /**
- * Queries installed launchable TV & standard Android apps, deduplicating by packageName
- * and excluding self, high-risk system management entries, and already-slotted apps (DEC-008).
+ * 查询电视已安装的可启动应用（优先 Leanback TV 入口并兼容普通 Android 应用），
+ * 自动按包名去重，并排除自身、高危系统管理应用及已添加到槽位的应用（DEC-008）。
  */
 class PackageCatalogRepository(
     private val context: Context,
 ) {
     private val pm: PackageManager = context.packageManager
 
+    /** 加载当前可供家长添加到儿童桌面的候选应用列表，按应用名称排序。 */
     fun loadSelectableApps(alreadyAddedPackages: Set<String>): List<InstalledTvApp> {
         val excluded = buildExcludedSet(alreadyAddedPackages)
         val candidates = linkedMapOf<String, InstalledTvApp>()

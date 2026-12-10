@@ -56,6 +56,9 @@ private const val QUOTA_STEP_SMALL = 5
 private const val QUOTA_STEP_LARGE = 15
 private const val TIME_STEP_MINUTES = 15
 
+/**
+ * P06 使用时长与允许时间段面板的交互回调集合。
+ */
 data class TimeRulesActions(
     val onToggleQuotaEnabled: () -> Unit,
     val onToggleWindowEnabled: () -> Unit,
@@ -68,7 +71,8 @@ data class TimeRulesActions(
 )
 
 /**
- * P06 Usage Duration & Time Windows Config Pane (UI-03, REQ-027..030).
+ * P06 使用时长与时间段配置面板（UI-03、REQ-027～030）：
+ * 支持每日额度总开关、允许时间段总开关、周一至周日独立配置、重叠时段自动合并及批量复制到工作日/全部。
  */
 @Composable
 fun TimeRulesPane(

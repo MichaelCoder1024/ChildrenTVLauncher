@@ -45,17 +45,31 @@ import com.childrentv.launcher.ui.theme.CockpitColors
 import com.childrentv.launcher.ui.theme.CockpitSpacing
 import com.childrentv.launcher.ui.theme.CockpitTypography
 
+/**
+ * 进入家长桌面时的默认落焦目标（DEC-011 #3）：
+ * - [SLOT]：从儿童允许态/空态进入，落焦至上次槽位（无记录则槽位 0）；
+ * - [TEMP_AUTH]：从业务锁定态（主动锁定/时段锁定/额度耗尽/时间异常）进入，落焦顶部「临时授权与锁定」；
+ * - [SETTINGS]：从能力异常阻断态进入，落焦顶部「家长设置」。
+ */
+enum class ParentEntryFocusTarget {
+    SLOT,
+    TEMP_AUTH,
+    SETTINGS,
+}
+
+/** P02 家长桌面编辑态与移动态的不可变界面状态。 */
 data class ParentDesktopUiState(
     val slots: List<InstalledTvApp?>,
     val idleTimeoutMinutes: Int,
     val focusedSlotIndex: Int,
-    val enteredFromLockedState: Boolean,
+    val entryFocusTarget: ParentEntryFocusTarget,
     val movingFromSlotIndex: Int?,
     val actionMenuSlotIndex: Int?,
     val confirmRemoveSlotIndex: Int?,
     val toastMessage: String?,
 )
 
+/** P02 家长桌面全部遥控器交互回调契约。 */
 data class ParentDesktopActions(
     val onOpenTempAuth: () -> Unit,
     val onOpenSettings: () -> Unit,
@@ -72,7 +86,7 @@ data class ParentDesktopActions(
 )
 
 /**
- * P02 Parent Desktop Edit Mode (UI-06), Move Mode (UI-13), and App Action/Confirm Modals (UI-14).
+ * P02 家长桌面编辑态（UI-06）、应用移动模式（UI-13）及应用操作/移出确认弹窗（UI-14）。
  */
 @Composable
 fun ParentDesktopScreen(
@@ -82,19 +96,28 @@ fun ParentDesktopScreen(
     val isMoveMode = state.movingFromSlotIndex != null
     val slotRequesters = remember { List(SlotLayoutEngine.SLOT_COUNT) { FocusRequester() } }
     val tempAuthFocusRequester = remember { FocusRequester() }
+    val settingsFocusRequester = remember { FocusRequester() }
 
     LaunchedEffect(
-        state.enteredFromLockedState,
+        state.entryFocusTarget,
         state.movingFromSlotIndex,
         state.actionMenuSlotIndex,
         state.confirmRemoveSlotIndex,
     ) {
         if (state.actionMenuSlotIndex != null || state.confirmRemoveSlotIndex != null) return@LaunchedEffect
-        if (state.enteredFromLockedState && !isMoveMode) {
-            runCatching { tempAuthFocusRequester.requestFocus() }
-        } else {
-            val target = state.focusedSlotIndex.coerceIn(0, SlotLayoutEngine.SLOT_COUNT - 1)
-            runCatching { slotRequesters[target].requestFocus() }
+        when {
+            isMoveMode -> {
+                val target = state.focusedSlotIndex.coerceIn(0, SlotLayoutEngine.SLOT_COUNT - 1)
+                runCatching { slotRequesters[target].requestFocus() }
+            }
+            state.entryFocusTarget == ParentEntryFocusTarget.SETTINGS ->
+                runCatching { settingsFocusRequester.requestFocus() }
+            state.entryFocusTarget == ParentEntryFocusTarget.TEMP_AUTH ->
+                runCatching { tempAuthFocusRequester.requestFocus() }
+            else -> {
+                val target = state.focusedSlotIndex.coerceIn(0, SlotLayoutEngine.SLOT_COUNT - 1)
+                runCatching { slotRequesters[target].requestFocus() }
+            }
         }
     }
 
@@ -104,6 +127,7 @@ fun ParentDesktopScreen(
                 idleTimeoutMinutes = state.idleTimeoutMinutes,
                 isMoveMode = isMoveMode,
                 tempAuthFocusRequester = tempAuthFocusRequester,
+                settingsFocusRequester = settingsFocusRequester,
                 actions = actions,
             )
             Spacer(modifier = Modifier.height(CockpitSpacing.Md))
@@ -156,6 +180,7 @@ private fun ParentTopBar(
     idleTimeoutMinutes: Int,
     isMoveMode: Boolean,
     tempAuthFocusRequester: FocusRequester,
+    settingsFocusRequester: FocusRequester,
     actions: ParentDesktopActions,
 ) {
     Row(
@@ -184,6 +209,7 @@ private fun ParentTopBar(
                 text = "家长设置",
                 onClick = actions.onOpenSettings,
                 enabled = !isMoveMode,
+                modifier = Modifier.focusRequester(settingsFocusRequester),
             )
             TvButton(
                 text = "退出家长身份",

@@ -15,24 +15,28 @@
 ChildrenTVLauncher/
 ├── core-domain/                          # 纯 Kotlin JVM 模块（零 Android 依赖）
 │   └── src/main/kotlin/com/childrentv/launcher/domain/
-│       ├── model/                        # 不可变领域模型（Slot、TimeRule、TempGrant、LockReason 等）
-│       ├── state/                        # 三大独立状态机（Control / Identity / UsagePolicy）
-│       ├── auth/                         # PasswordAuthEngine、HiddenSequenceMatcher
-│       ├── timing/                       # TimeRuleMerger、ReminderScheduler、ClockProvider
-│       ├── layout/                       # SlotLayoutEngine（12 槽位排列、互换、跳空位最近邻）
+│       ├── model/                        # 不可变领域模型（DomainModels：方向键、隐藏预设、时段、临时授权、快照、锁屏原因等）
+│       ├── state/                        # 三大独立状态机与时钟抽象（ControlState/ClockProvider、ControlStateMachine、IdentityStateMachine、UsagePolicyEngine）
+│       ├── auth/                         # PasswordAuthEngine（PBKDF2 + 60s 跨重启冷却）、HiddenSequenceMatcher
+│       ├── timing/                       # TimeRuleMerger、ReminderScheduler、UsageClockEngine
+│       ├── layout/                       # SlotLayoutEngine（12 槽位自由排列、互换、跳空位最近邻）
 │       └── crash/                        # CrashThresholdEngine（15s/60s/3次 崩溃阈值判定）
 └── app/                                  # Android TV 应用模块（compileSdk=35, minSdk=26, targetSdk=34）
     └── src/main/kotlin/com/childrentv/launcher/
         ├── app/                          # LauncherApplication、AppContainer（手动 DI）
         ├── launcher/                     # MainLauncherActivity、EntryActivity、HomeSwitchManager
-        ├── control/                      # GuardAccessibilityService、KeyInterceptPolicy、OverlayReminderHost
-        ├── timing/                       # UsageMonitorService、SystemEventReceiver、AudioFocusHelper
-        ├── data/                         # AtomicConfigStore、CrashGuard、PackageCatalogRepository
+        ├── control/                      # GuardAccessibilityService、KeyInterceptPolicy、OverlayReminderHost、RuntimeGuardState、AccessibilityStatusChecker、ExternalRecoveryVerifier、ExternalRecoveryDrillReceiver、PackageChangeReceiver
+        ├── timing/                       # UsageMonitorService（含动态屏幕/休眠/时间广播监听）、UsageTickCoordinator、AudioFocusHelper
+        ├── data/                         # AtomicConfigStore、LauncherConfigDto、CrashGuard、PackageCatalogRepository
         └── ui/
-            ├── theme/                    # 色彩/字体/间距 Token（与 04_UI_SPEC.md 1:1 映射）
-            ├── components/               # UI-00 可复用 4 态 TV 组件（AppCard、TvButton、SideMenuItem 等）
-            ├── focus/                    # TvFocusEngine、FocusStateHolder
-            └── screens/                  # onboarding(P01)、home(P02)、password(P03)、addapp(P04)、settings(P05~P09)
+            ├── LauncherViewModel.kt      # 单一主状态协调器（P01～P09 路由、密码流转、即时落盘）
+            ├── theme/                    # CockpitTheme（色彩/字体/间距 Token，与 04_UI_SPEC.md 1:1 映射）
+            ├── components/               # UI-00 可复用 4 态 TV 组件（CockpitComponents、SettingsComponents、TvSafeArea、FocusStateHolder）
+            ├── onboarding/               # P01 首次初始化 5 步引导（OnboardingScreen）
+            ├── desktop/                  # P02 儿童桌面（ChildDesktopScreen）与家长编辑/移动态（ParentDesktopScreen）
+            ├── auth/                     # P03 方向键密码验证与 60s 冷却弹窗（PasswordModal）
+            ├── picker/                   # P04 添加应用选择页（AddAppScreen）
+            └── settings/                 # P05 设置中心（ParentSettingsScreen）、P06 时长时段（TimeRulesPane）、P07～P09（ManagementPanes）
 ```
 
 - **依赖方向红线**：`:core-domain` **严禁**引入任何 `android.*`、`androidx.*` 或持久化序列化框架注解；JSON DTO 映射归属 `:app/data`，`:app` 单向依赖 `:core-domain`。
@@ -76,7 +80,7 @@ ChildrenTVLauncher/
 | 红线项 | 强制规则 | 对应基线 |
 |---|---|---|
 | **密码零泄露** | 密码输入仅用 `*` 渲染；**严禁**任何 `Log.d/i/w/e` 打印密码、方向序列或哈希盐；内存 `CharArray` 用毕立即 `fill('\u0000')`；**严禁**默认密码、通用万能密码或硬编码测试密码提交到仓库 | `AGENTS.md` §4、REQ-020～021 |
-| **持久化原子性** | 所有配置修改成功必须立即触发 `AtomicFile` 原子落盘（禁止仅写内存延迟提交）；读取损坏时自动回退 `.bak` 备份并记录诊断事件 | REQ-057～058 |
+| **持久化原子性** | 所有配置修改成功必须立即触发 `AtomicFile` 原子落盘（禁止仅写内存延迟提交）；读取损坏时自动回退 `launcher_state_v1.backup.json` 备份并恢复主文件，同时记录诊断事件 | REQ-057～058 |
 | **崩溃保护独立性** | `CrashGuard` 必须运行于 `Application.onCreate()` 最前端（启动预检 + `UncaughtExceptionHandler` 双触发），**零 UI、零 JSON、零主配置依赖**；发生 60 秒内 3 次未稳定启动时必须无条件先写停用/熔断标志、静默无障碍、禁用 `HomeLauncherAlias`（`DONT_KILL_APP`）并请求系统返回原桌面。恢复结果与重启循环通过 TV-07 验收 | REQ-060、DEC-010、DEC-013 |
 | **启用事务回退** | 退出引导、重启时发现未完成的 `PROVISIONING`，或启用任一步骤失败时必须触发 `rollbackToDisabled()`（停服务、置 `controlEnabled = false`、禁用 `HomeLauncherAlias`），严禁残留半接管状态 | REQ-005、REQ-050～051、DEC-013 |
 | **禁止破坏原系统桌面** | 任何代码与部署脚本**严禁**执行 `pm disable-user` 禁用原系统桌面或清空其他第三方无障碍服务 | `AGENTS.md` §4、DEC-009 |

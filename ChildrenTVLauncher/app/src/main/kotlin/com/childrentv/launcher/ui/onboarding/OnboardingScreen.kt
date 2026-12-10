@@ -43,6 +43,9 @@ private val STEP_TITLES =
         "5. 启用检查",
     )
 
+/**
+ * P01 首次使用 5 步初始化引导页 UI 状态。
+ */
 data class OnboardingUiState(
     val stepIndex: Int = 0,
     val isNativeDefaultHome: Boolean = false,
@@ -54,6 +57,7 @@ data class OnboardingUiState(
     val showExitConfirmDialog: Boolean = false,
     val toastMessage: String? = null,
 ) {
+    /** 四项启用前必检项是否全部满足。 */
     val canEnableControl: Boolean
         get() =
             isNativeDefaultHome &&
@@ -62,6 +66,9 @@ data class OnboardingUiState(
                 externalRecoveryVerified
 }
 
+/**
+ * P01 首次使用引导页交互回调集合。
+ */
 data class OnboardingActions(
     val onBeginProvisioning: () -> Unit,
     val onOpenHomeSettings: () -> Unit,
@@ -79,7 +86,8 @@ data class OnboardingActions(
 )
 
 /**
- * P01 5-step First-Time Onboarding Wizard (UI-04, REQ-001..005, REQ-050, REQ-056, DEC-013).
+ * P01 五步首次初始化引导向导（UI-04、REQ-001～005、REQ-050、REQ-056、DEC-013）。
+ * 依次完成默认桌面与无障碍能力检测、密码与隐藏入口设置、规则说明、ADB 外部恢复实测演练及最终准入检查。
  */
 @Composable
 fun OnboardingScreen(

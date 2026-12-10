@@ -14,9 +14,9 @@ import android.widget.TextView
 import com.childrentv.launcher.domain.timing.ReminderEvent
 
 /**
- * O01 non-focusable, non-touchable single-pill countdown reminder overlay (UI-12, REQ-034, DEC-010/011).
+ * O01 不可聚焦、不可点击的单胶囊倒计时悬浮提醒宿主（UI-12、REQ-034、DEC-010、DEC-011）。
  *
- * Uses TYPE_ACCESSIBILITY_OVERLAY from GuardAccessibilityService and auto-dismisses after 8 seconds.
+ * 通过无障碍服务的 `TYPE_ACCESSIBILITY_OVERLAY` 窗口在右上角安全区内展示，8 秒后自动消失，不抢占焦点与按键。
  */
 class OverlayReminderHost(
     private val serviceContext: Context,

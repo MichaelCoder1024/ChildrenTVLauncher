@@ -22,15 +22,20 @@ enum class SlotEditError {
 }
 
 /**
- * Pure domain engine for fixed 12-slot (4x3) free placement and child skip-empty-slot D-pad navigation
- * (REQ-006, REQ-007, REQ-009, REQ-013~016, REQ-056, DEC-002, DEC-008).
+ * 固定 12 槽位（4 列 × 3 行）自由排列与儿童跳空位导航纯领域引擎
+ * （REQ-006、REQ-007、REQ-009、REQ-013～016、REQ-056、DEC-002、DEC-008）。
+ *
+ * 底层统一使用 `slotIndex`（`0..11`），面向家长的 UI 展示编号为 `slotIndex + 1`（`#1..#12`）。
  */
 class SlotLayoutEngine {
+    /** 生成 12 个空槽位的初始桌面列表。 */
     fun emptyDesktop(): List<String?> = List(SLOT_COUNT) { null }
 
+    /** 将任意长度列表归一化为严格 12 个槽位，空白字符串转为 `null`。 */
     fun normalizeSlots(raw: List<String?>): List<String?> =
         List(SLOT_COUNT) { idx -> raw.getOrNull(idx)?.takeIf { it.isNotBlank() } }
 
+    /** 将 [packageName] 写入指定空槽位 [slotIndex]，禁止越界、覆盖占用位及重复添加。 */
     fun addApp(
         currentSlots: List<String?>,
         slotIndex: Int,
@@ -54,6 +59,7 @@ class SlotLayoutEngine {
         }
     }
 
+    /** 移出指定槽位的应用入口（保留空位不压缩其余槽位，不卸载原应用，REQ-015）。 */
     fun removeApp(
         currentSlots: List<String?>,
         slotIndex: Int,
@@ -65,6 +71,7 @@ class SlotLayoutEngine {
         return slots
     }
 
+    /** 按包名清理已卸载应用的槽位入口，其余槽位物理位置保持不变（REQ-016）。 */
     fun removePackageIfPresent(
         currentSlots: List<String?>,
         packageName: String,

@@ -3,6 +3,13 @@ package com.childrentv.launcher.domain.timing
 import com.childrentv.launcher.domain.model.DailyTempGrant
 import com.childrentv.launcher.domain.model.UsageSnapshot
 
+/**
+ * 墙钟校准与跨日结算结果。
+ *
+ * @property usageSnapshot 更新后的当日使用时长与时钟防篡改快照。
+ * @property tempGrant 更新后的当日临时授权（跨日时自动清空）。
+ * @property rolledOverToNewDay 本次校准是否发生了自然日跨日切换。
+ */
 data class ClockTickResult(
     val usageSnapshot: UsageSnapshot,
     val tempGrant: DailyTempGrant,
@@ -10,13 +17,15 @@ data class ClockTickResult(
 )
 
 /**
- * Monotonic usage accumulator with wall-clock rollback detection (> 5 min) and next-day reset
- * (REQ-031, REQ-039, REQ-040, REQ-058, DEC-010).
+ * 单调时钟累计计时引擎，同时负责系统墙钟回拨检测（> 5 分钟）与自然日跨日自动重置
+ * （REQ-031、REQ-039、REQ-040、REQ-058、DEC-010）。
  */
 class UsageClockEngine {
     /**
-     * Reconciles wall clock & date change (next-day rollover or >5m rollback) before applying ticks.
-     * Note: parent active lock is NEVER cleared by next-day rollover.
+     * 在执行计时增量前先核对系统墙钟与日期变化：
+     * - 墙钟回拨超过 5 分钟时标记 `clockTampered = true`；
+     * - 系统时间恢复至不早于历史最新墙钟时自动解除异常标记；
+     * - 跨入新自然日时重置当日已用时长与临时授权（注意：家长主动锁定不受跨日影响）。
      */
     fun reconcileWallClock(
         snapshot: UsageSnapshot,
@@ -69,7 +78,7 @@ class UsageClockEngine {
     }
 
     /**
-     * Accumulates monotonic delta seconds (clamped to [0, 5]s per tick to prevent sleep jumps).
+     * 按单调时钟增量累计已观看秒数；单次心跳上限钳位在 5 秒，防止设备休眠唤醒瞬间计入大段无效时长。
      */
     fun accumulateMonotonicTick(
         snapshot: UsageSnapshot,

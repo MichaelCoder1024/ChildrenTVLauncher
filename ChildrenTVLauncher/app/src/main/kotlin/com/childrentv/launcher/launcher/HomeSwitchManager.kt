@@ -17,7 +17,12 @@ import com.childrentv.launcher.domain.state.EnableControlResult
 import com.childrentv.launcher.timing.UsageMonitorService
 
 /**
- * Detailed snapshot of native default Home status (DEC-013 Option A).
+ * 系统原生默认桌面接管状态快照（DEC-013 方案 A）。
+ *
+ * @property isAliasEnabled `HomeLauncherAlias` 组件是否已启用。
+ * @property resolvedHomePackage 当前系统 `CATEGORY_HOME` 解析到的默认桌面包名。
+ * @property isRoleHomeHeld Android 10+ `ROLE_HOME` 持有状态（仅供参考，不单独作为判定依据）。
+ * @property isNativeDefaultHome 是否已真正确立为原生默认桌面（别名启用且默认包名为本应用）。
  */
 data class HomeTakeoverStatus(
     val isAliasEnabled: Boolean,
@@ -27,8 +32,7 @@ data class HomeTakeoverStatus(
 )
 
 /**
- * Platform seam for HomeSwitchManager so precheck failure rollback and provisioning transactions
- * can be verified deterministically in JVM regression tests.
+ * [HomeSwitchManager] 的平台抽象边界，便于在 JVM 单元测试中确定性验证准入失败回滚与事务启用逻辑。
  */
 interface HomeSwitchPlatform {
     fun inspectHomeStatus(): HomeTakeoverStatus
@@ -145,10 +149,9 @@ class AndroidHomeSwitchPlatform(
 }
 
 /**
- * Manages HomeLauncherAlias enable/disable, native default Home verification (DEC-013 Option A),
- * transactional PROVISIONING enablement, and automatic rollbackToDisabled() (DEC-013 P6-3).
+ * 管理 `HomeLauncherAlias` 启停、原生默认桌面判定（DEC-013 方案 A）、事务式引导启用及自动回滚（DEC-013 P6-3）。
  *
- * NEVER disables or modifies the stock TV launcher package.
+ * 严格遵守路线 B 边界：绝不禁用或修改电视原厂桌面包。
  */
 class HomeSwitchManager(
     private val platform: HomeSwitchPlatform,
@@ -160,11 +163,12 @@ class HomeSwitchManager(
     val currentControlState: ControlState
         get() = stateMachine.state
 
+    /** 检查当前原生默认桌面接管状态。 */
     fun inspectHomeStatus(): HomeTakeoverStatus = platform.inspectHomeStatus()
 
     /**
-     * Enters PROVISIONING state: marks rollback flag and temporarily enables HomeLauncherAlias
-     * so the user can select this launcher as the TV's default Home.
+     * 进入 [ControlState.PROVISIONING] 阶段：记录未完成引导标记并临时启用 `HomeLauncherAlias`，
+     * 以便家长在系统设置中将本应用设为默认桌面。
      */
     fun beginProvisioning(): ControlState {
         platform.setProvisioningPending(true)
@@ -174,12 +178,11 @@ class HomeSwitchManager(
     }
 
     /**
-     * Transactional enablement (DEC-013 P6-3):
-     * 1) Verify all mandatory admission checks (including DEC-013 Option A native default Home);
-     *    if precheck fails during PROVISIONING or while alias is enabled, roll back immediately!
-     * 2) Start UsageMonitorService;
-     * 3) Persist controlEnabled = true & clear provisioningPending;
-     * 4) Activate accessibility guard.
+     * 事务式正式启用儿童管控（DEC-013 P6-3）：
+     * 1) 校验四项必检准入项，任一未通过且处于临时接管态时立即执行 [rollbackToDisabled]；
+     * 2) 启动 `UsageMonitorService`；
+     * 3) 持久化 `controlEnabled = true` 并清除 `provisioningPending`；
+     * 4) 解除崩溃保护静默标记。
      */
     fun completeEnable(
         isAccessibilityActive: Boolean,
@@ -223,7 +226,7 @@ class HomeSwitchManager(
     }
 
     /**
-     * Cleanly rolls back an incomplete PROVISIONING or failed enablement back to DISABLED.
+     * 将未完成的引导或失败的启用操作无残留回滚至 [ControlState.DISABLED]。
      */
     fun rollbackToDisabled(requestReturnToStockHome: Boolean = false) {
         val wasHeldBySelf = inspectHomeStatus().isNativeDefaultHome
@@ -238,7 +241,7 @@ class HomeSwitchManager(
     }
 
     /**
-     * Explicit parent-triggered disable control (REQ-052).
+     * 家长主动解除管控并立即切换回电视原厂桌面（REQ-052）。
      */
     fun disableControlAndReturnHome() {
         runCatching { platform.setUsageMonitorRunning(false) }
@@ -250,8 +253,7 @@ class HomeSwitchManager(
     }
 
     /**
-     * Called on startup: if a previous PROVISIONING session terminated unexpectedly before completion,
-     * immediately roll back to DISABLED so no half-taken Home alias remains.
+     * 应用启动时检查上一次引导是否中途异常退出；若是，立即自动回滚至 [ControlState.DISABLED]，避免残留半接管状态。
      */
     fun rollbackUnfinishedProvisioningIfNeeded(): Boolean =
         if (platform.isProvisioningPending() && !platform.isControlEnabledFlag()) {

@@ -21,15 +21,18 @@ import com.childrentv.launcher.domain.model.DailyTimeWindow
 import com.childrentv.launcher.domain.model.DpadDirection
 import com.childrentv.launcher.domain.model.HiddenEntryPreset
 import com.childrentv.launcher.domain.model.HiddenKeyInput
+import com.childrentv.launcher.domain.model.LockReason
 import com.childrentv.launcher.domain.state.ControlState
 import com.childrentv.launcher.domain.state.EnableControlResult
 import com.childrentv.launcher.domain.state.IdentityState
 import com.childrentv.launcher.domain.state.PolicyEvaluation
 import com.childrentv.launcher.domain.state.PolicyEvaluationInput
+import com.childrentv.launcher.domain.timing.ReminderEvent
 import com.childrentv.launcher.timing.UsageMonitorService
 import com.childrentv.launcher.ui.auth.PasswordModalUiState
 import com.childrentv.launcher.ui.desktop.ChildDesktopUiState
 import com.childrentv.launcher.ui.desktop.ParentDesktopUiState
+import com.childrentv.launcher.ui.desktop.ParentEntryFocusTarget
 import com.childrentv.launcher.ui.onboarding.OnboardingUiState
 import com.childrentv.launcher.ui.settings.DiagnosticsUiState
 import com.childrentv.launcher.ui.settings.ParentSettingsSection
@@ -45,15 +48,22 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
+/**
+ * 桌面应用内部路由定义。
+ */
 sealed interface LauncherRoute {
+    /** P01 首次使用引导与准入检查页。 */
     data object Onboarding : LauncherRoute
 
+    /** P02 单一儿童桌面（儿童态与家长管理态共用同一视图，按身份切换控制栏）。 */
     data object Desktop : LauncherRoute
 
+    /** P04 添加白名单应用选择页。 */
     data class AddAppPicker(
         val targetSlotIndex: Int,
     ) : LauncherRoute
 
+    /** P05～P09 家长设置侧栏页。 */
     data class Settings(
         val section: ParentSettingsSection = ParentSettingsSection.TIME_RULES,
     ) : LauncherRoute
@@ -68,6 +78,9 @@ private enum class PasswordFlowMode {
     CHANGE_NEW_CONFIRM,
 }
 
+/**
+ * 儿童电视桌面顶层 UI 状态快照，由 [LauncherViewModel] 统一驱动。
+ */
 data class LauncherUiState(
     val route: LauncherRoute = LauncherRoute.Desktop,
     val identityState: IdentityState = IdentityState.CHILD,
@@ -89,7 +102,7 @@ data class LauncherUiState(
             slots = List(12) { null },
             idleTimeoutMinutes = 5,
             focusedSlotIndex = 0,
-            enteredFromLockedState = false,
+            entryFocusTarget = ParentEntryFocusTarget.SLOT,
             movingFromSlotIndex = null,
             actionMenuSlotIndex = null,
             confirmRemoveSlotIndex = null,
@@ -116,6 +129,10 @@ data class LauncherUiState(
         ),
 )
 
+/**
+ * 儿童电视桌面主 ViewModel，协调引导准入、隐藏入口与密码鉴权、12 坑位管理、时间规则、
+ * 临时授权及系统诊断状态同步。
+ */
 @Suppress("TooManyFunctions", "LargeClass")
 class LauncherViewModel(
     private val container: AppContainer,
@@ -346,6 +363,9 @@ class LauncherViewModel(
 
     // --- Parent Desktop & Slots (T-015) ---
 
+    /**
+     * 退出家长模式并切回儿童态；若此时进入儿童允许态，按 DEC-011 #4 立即重算剩余时长提醒标记。
+     */
     fun exitParentMode() {
         container.identityStateMachine.exitParentMode()
         RuntimeGuardState.isParentMode = false
@@ -358,11 +378,20 @@ class LauncherViewModel(
                         movingFromSlotIndex = null,
                         actionMenuSlotIndex = null,
                         confirmRemoveSlotIndex = null,
-                        enteredFromLockedState = false,
+                        entryFocusTarget = ParentEntryFocusTarget.SLOT,
                     ),
             )
         }
-        refreshStateSnapshot()
+        val evaluation = refreshStateSnapshot()
+        if (evaluation.usageState is ChildUsageState.Allowed) {
+            val reminder =
+                container.reminderScheduler.onEnterAllowedOrRuleChanged(
+                    evaluation.effectiveRemainingSeconds,
+                )
+            if (reminder != ReminderEvent.NONE) {
+                GuardAccessibilityService.showReminderOverlay(reminder)
+            }
+        }
     }
 
     fun onChildFocusSlotChanged(slotIndex: Int) {
@@ -375,7 +404,7 @@ class LauncherViewModel(
                 parentDesktop =
                     it.parentDesktop.copy(
                         focusedSlotIndex = slotIndex,
-                        enteredFromLockedState = false,
+                        entryFocusTarget = ParentEntryFocusTarget.SLOT,
                     ),
             )
         }
@@ -670,9 +699,9 @@ class LauncherViewModel(
         refreshStateSnapshot()
     }
 
+    /** 家长主动解除管控并切换回电视原桌面（REQ-052）。 */
     fun disableControlAndReturnStockHome() {
-        container.homeSwitchManager.rollbackToDisabled(requestReturnToStockHome = true)
-        UsageMonitorService.stop(container.appContext)
+        container.homeSwitchManager.disableControlAndReturnHome()
         refreshStateSnapshot()
     }
 
@@ -841,8 +870,19 @@ class LauncherViewModel(
         return true
     }
 
+    /**
+     * 进入家长管理模式，并按 DEC-011 #3 决定初始焦点：
+     * 能力失效锁屏 -> 家长设置；其他业务锁屏 -> 临时授权与锁定；正常/空态 -> 上次聚焦槽位。
+     */
     private fun enterParentMode() {
-        val wasLocked = _uiState.value.childDesktop.usageState is ChildUsageState.Locked
+        val usageState = _uiState.value.childDesktop.usageState
+        val focusTarget =
+            when {
+                usageState is ChildUsageState.Locked && usageState.reason == LockReason.CAPABILITY_INVALID ->
+                    ParentEntryFocusTarget.SETTINGS
+                usageState is ChildUsageState.Locked -> ParentEntryFocusTarget.TEMP_AUTH
+                else -> ParentEntryFocusTarget.SLOT
+            }
         container.identityStateMachine.enterParentMode(container.clockProvider.elapsedRealtimeMs())
         RuntimeGuardState.isParentMode = true
         _uiState.update {
@@ -850,7 +890,7 @@ class LauncherViewModel(
                 showPasswordModal = false,
                 identityState = IdentityState.PARENT,
                 route = LauncherRoute.Desktop,
-                parentDesktop = it.parentDesktop.copy(enteredFromLockedState = wasLocked),
+                parentDesktop = it.parentDesktop.copy(entryFocusTarget = focusTarget),
             )
         }
         refreshStateSnapshot()
@@ -915,7 +955,7 @@ class LauncherViewModel(
                 }
             }
 
-    private fun refreshStateSnapshot() {
+    private fun refreshStateSnapshot(): PolicyEvaluation {
         val now = LocalDateTime.now()
         val timeText = now.format(TIME_FORMATTER)
         val todayIso = LocalDate.now().toString()
@@ -974,6 +1014,7 @@ class LauncherViewModel(
                     ),
             )
         }
+        return evaluation
     }
 
     private fun evaluateChildPolicy(

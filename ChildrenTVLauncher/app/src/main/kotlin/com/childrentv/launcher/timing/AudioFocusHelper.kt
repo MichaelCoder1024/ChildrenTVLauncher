@@ -6,7 +6,7 @@ import android.media.AudioFocusRequest
 import android.media.AudioManager
 
 /**
- * Requests transient exclusive audio focus when forcing lock so background media pauses cleanly (REQ-035).
+ * 强制锁屏时申请音频焦点后释放，尝试让后台音视频暂停（REQ-035）。
  */
 class AudioFocusHelper(
     context: Context,

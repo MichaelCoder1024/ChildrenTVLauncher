@@ -3,11 +3,10 @@ package com.childrentv.launcher.control
 import android.view.KeyEvent
 
 /**
- * Pure key-interception policy for TV remotes (REQ-044..048, DEC-009).
+ * 电视遥控器按键拦截纯规则策略（REQ-046～048、DEC-009）。
  *
- * - ALWAYS allows Power, Sleep, Wakeup, Volume Up/Down, and Mute (REQ-047).
- * - In child mode (when control is enabled), blocks system settings, voice/search,
- *   TV/HDMI input switching, recent-apps switcher, and any vendor shortcut keycodes.
+ * - 始终放行电源、待机、唤醒、音量加减与静音键（REQ-048）；
+ * - 启用管控且处于儿童态时，拦截系统设置、语音助手、搜索、HDMI/信号源、电视直播、多任务与可配置厂商快捷键（REQ-046、REQ-047）。
  */
 object KeyInterceptPolicy {
     private val ALWAYS_ALLOWED_KEYS =

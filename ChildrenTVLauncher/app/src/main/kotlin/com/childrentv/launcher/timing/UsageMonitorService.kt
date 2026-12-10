@@ -34,12 +34,12 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 /**
- * Foreground usage timer & standby monitor service (T-019, REQ-031..035, REQ-039..040, REQ-058).
+ * 前台使用时长计时与待机/时间变化监听服务（T-019、REQ-031～035、REQ-039～040、REQ-058）。
  *
- * - Accumulates child usage via monotonic elapsedRealtime even when quota/window limits are off.
- * - Pauses automatically on screen off, dreaming, parent mode, or disabled control state.
- * - Flushes atomically every 10s and immediately on pause/shutdown/lock.
- * - Triggers O01 reminder overlay at 5m/1m remaining and forces lock + audio pause on expiration.
+ * - 即使家长未开启时长/时段限制，仍基于单调时钟持续统计儿童当日观看时长；
+ * - 息屏、屏保、家长模式或未启用管控时自动暂停累计；
+ * - 每 10 秒定期原子落盘，并在暂停、关机、跨日或触发锁定时立即落盘；
+ * - 剩余 5 分钟/1 分钟时触发 O01 胶囊提醒，到期后自动请求音频焦点静音并拉回锁定桌面。
  */
 class UsageMonitorService : Service() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)

@@ -36,6 +36,9 @@ import com.childrentv.launcher.ui.theme.CockpitColors
 import com.childrentv.launcher.ui.theme.CockpitSpacing
 import com.childrentv.launcher.ui.theme.CockpitTypography
 
+/**
+ * P05 家长设置中心左侧导航栏目枚举。
+ */
 enum class ParentSettingsSection(
     val title: String,
 ) {
@@ -45,6 +48,9 @@ enum class ParentSettingsSection(
     DIAGNOSTICS("管控状态与权限诊断"),
 }
 
+/**
+ * P09 管控状态与权限诊断页 UI 状态。
+ */
 data class DiagnosticsUiState(
     val isNativeDefaultHome: Boolean,
     val isAccessibilityActive: Boolean,
@@ -52,6 +58,9 @@ data class DiagnosticsUiState(
     val safeRecoveryTriggered: Boolean,
 )
 
+/**
+ * P09 诊断与解除管控操作回调集合。
+ */
 data class DiagnosticsActions(
     val onRefresh: () -> Unit,
     val onBeginProvisioning: () -> Unit,
@@ -62,6 +71,9 @@ data class DiagnosticsActions(
     val onTriggerDebugCrash: () -> Unit,
 )
 
+/**
+ * P05 家长设置中心整体 UI 状态快照。
+ */
 data class ParentSettingsUiState(
     val selectedSection: ParentSettingsSection,
     val idleTimeoutMinutes: Int,
@@ -75,7 +87,8 @@ data class ParentSettingsUiState(
 )
 
 /**
- * P05 Dual-Pane Parent Settings Center hosting P06/P07/P08/P09 (UI-03, UI-09..11).
+ * P05 双栏家长设置中心，统一承载 P06（时长与时段）、P07（临时授权与锁定）、
+ * P08（身份与安全）及 P09（状态与诊断）面板（UI-03、UI-09～11）。
  */
 @Composable
 fun ParentSettingsScreen(

@@ -46,6 +46,9 @@ import kotlinx.coroutines.launch
 
 private const val LONG_BACK_CLEAR_MS = 600L
 
+/**
+ * P03 家长方向键密码弹窗状态。
+ */
 data class PasswordModalUiState(
     val titleOverride: String? = null,
     val isFirstTimeSetup: Boolean = false,
@@ -55,10 +58,10 @@ data class PasswordModalUiState(
 )
 
 /**
- * P03 D-pad Password Modal (UI-07 & UI-14(3)):
- * - 4..8 D-pad directions displayed strictly as `*` (no arrows, no numeric keypad).
- * - Short Back deletes last symbol or closes when empty; Long Back (>=600ms) clears all without closing.
- * - 5 failures lock input for 60 seconds with countdown.
+ * P03 家长方向键密码弹窗（UI-07、UI-14(3)、DEC-010、DEC-011 #2）：
+ * - 4～8 位方向键输入全程脱敏显示为 `*`，不展示方向箭头或软键盘；
+ * - 短按返回键退格（输入为空时关闭弹窗），长按返回键（≥ 600ms）一键清空当前输入但不关闭弹窗；
+ * - 连续输错 5 次后锁定输入 60 秒并显示实时倒计时。
  */
 @Composable
 fun PasswordModal(
